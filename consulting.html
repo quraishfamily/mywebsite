@@ -306,12 +306,12 @@ function showSlots(date){
   var dayConf=(s.days||{})[dayName];
   var start=dayConf&&dayConf.start?dayConf.start:(s.startTime||'09:00');
   var end=dayConf&&dayConf.end?dayConf.end:(s.endTime||'17:00');
-  var duration=parseInt(s.duration)||60;
+  var duration=60; /* الجلسة ساعة كاملة دائماً */
   var maxPerSlot=parseInt(s.maxPerSlot)||1;
   var key=dateKey(date);var booked=state.bookedSlots[key]||[];
-  var bookedCount={};booked.forEach(function(sl){bookedCount[sl]=(bookedCount[sl]||0)+1;});
   var slots=[];var cur=timeToMins(start);var endM=timeToMins(end);
   while(cur+duration<=endM){slots.push(minsToTime(cur));cur+=duration;}
+  var bookedCount={};slots.forEach(function(sl){var a=timeToMins(sl);var n=0;booked.forEach(function(b){var bs=timeToMins(b);if(bs<a+duration&&bs+duration>a)n++;});bookedCount[sl]=n;});
   var dayNames=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
   var label=dayNames[date.getDay()]+' '+date.getDate()+' '+MONTHS_AR[date.getMonth()]+' '+date.getFullYear();
   document.getElementById('selected-date-label').textContent=label;
@@ -363,7 +363,7 @@ async function submitBooking(){
     field:field,level:level,goal:goal,
     date:key,dateLabel:dateLabel,
     slot:state.selectedSlot,
-    duration:parseInt(state.settings.duration)||60,
+    duration:60,
     status:'pending',
     time:new Date().toLocaleString('ar-SA'),
     timestamp:Date.now()
