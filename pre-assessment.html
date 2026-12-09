@@ -57,6 +57,12 @@ button:focus-visible{outline:3px solid var(--pick);outline-offset:2px}
 .big{font-size:clamp(30px,6vw,40px)}
 .facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
 .facts span{background:var(--chip);border-radius:20px;padding:4px 12px;font-size:14px}
+.org{margin:0 0 18px;font-size:14px;color:var(--mute);line-height:1.6}
+.sub{font-family:"Readex Pro",sans-serif;font-size:clamp(17px,3.6vw,21px);color:var(--rec);margin:8px 0 0;line-height:1.4}
+.cfacts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:22px;font-size:13.5px;color:var(--mute);line-height:1.5}
+.cfacts div{background:var(--chip);border-radius:12px;padding:12px}
+.cfacts b{display:block;font-family:"Readex Pro",sans-serif;font-size:17px;color:var(--ink);margin-bottom:2px}
+@media(max-width:480px){.cfacts{grid-template-columns:1fr}}
 .privacy{margin-top:18px;font-size:14px;color:var(--mute);border-inline-start:3px solid var(--pick);padding-inline-start:12px}
 .res{display:grid;gap:12px;margin-top:20px}
 .res .box{background:var(--chip);border-radius:12px;padding:14px 16px}
@@ -132,7 +138,7 @@ const KEY='pre-kfupm-v1';
 let st={i:-1,a:{}};
 try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&v.a)st=v}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
-let prior=false,sent=null;
+let prior=false,sent=null,cover=true;
 const toast=t=>{const e=$('toast');e.textContent=t;e.style.opacity=1;setTimeout(()=>e.style.opacity=0,1800)};
 
 function answered(q){const v=st.a[q.id];
@@ -150,6 +156,13 @@ function progress(){
 
 function render(){
   progress();const b=$('body');
+  if(st.i<0&&cover){b.innerHTML=`<p class="org"><span class="rec"><i></i></span> برنامج تدريبي · قسم العلاقات العامة<br>جامعة الملك فهد للبترول والمعادن</p>
+   <h1 class="q big">صناعة المحتوى المؤسسي</h1>
+   <p class="sub">من الرسالة إلى النشر إلى قراءة النتائج</p>
+   <p class="hint" style="font-size:17px">أهلاً بك. هذا التقييم القبلي هو الخطوة الأولى في التحضير للدورة. نسمع منك قبل أن نلتقي، لنبني البرنامج على خبرات الفريق واحتياجاته الفعلية.</p>
+   <div class="cfacts"><div><b>٣ أيام</b>تدريب عملي</div><div><b>٤ قنوات</b>لينكدإن وتيك توك وإنستجرام والموقع</div><div><b>مشروع جماعي</b>يُعرض في اليوم الأخير</div></div>
+   <div class="nav"><span></span><button class="btn" id="cv">التالي</button></div>`;
+   $('cv').onclick=()=>{cover=false;render();window.scrollTo(0,0)};return}
   if(st.i<0){b.innerHTML=`<h1 class="q big">قبل أن نبدأ التصوير</h1>
    <p class="hint" style="font-size:17px">نريد أن نعرفك قليلاً لنصمم الدورة على مقاسك: ما نتوسع فيه، وما نختصره، وكيف نشكّل فرق العمل. في النهاية تحصل على بطاقة بنقاط قوتك وما ينتظرك في الدورة.</p>
    <div class="facts"><span>٥ مشاهد</span><span>${ar(Q.length)} لقطة قصيرة</span><span>نحو ١٠ دقائق</span><span>يُحفظ تقدمك تلقائياً</span></div>
