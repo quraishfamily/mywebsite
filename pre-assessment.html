@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>التقييم القبلي</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Readex+Pro:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ودود وخفيف ومحترم — زميل يسألك قبل التصوير، لا اختبار رسمي
+   IDEA: يوم تصوير: كل سؤال «لقطة» وكل قسم «مشهد»، ولوح كلاكيت يعدّ اللقطات
+   PICTURE: لوح الكلاكيت المخطط أعلى البطاقة، وخيارات كبيرة تُلمس، وبطاقة نتيجة في الختام
+   COLOUR and TYPE: فحمي وأبيض، أحمر التسجيل، أصفر للتحديد؛ Readex Pro + IBM Plex Sans Arabic
+   LAYOUT: عمود واحد هادئ بعرض الجوال، شريط تقدم من خمسة مشاهد، أزرار ثابتة أسفل البطاقة */
+:root{color-scheme:light dark;--bg:light-dark(#f3f4f6,#0f1012);--card:light-dark(#ffffff,#1a1c1f);--ink:light-dark(#15171a,#eef0f2);--mute:light-dark(#5d636b,#a3a9b1);--line:light-dark(#e1e4e8,#2c2f34);--rec:#e5322d;--pick:#ffc93c;--chip:light-dark(#f5f6f7,#23262a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,.q{font-family:"Readex Pro","IBM Plex Sans Arabic",sans-serif;line-height:1.3;text-wrap:balance;margin:0}
+.shell{max-width:680px;margin:0 auto;padding:clamp(14px,4vw,40px) 14px 40px}
+.prog{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-bottom:14px}
+.prog i{height:6px;border-radius:3px;background:var(--line);overflow:hidden;position:relative}
+.prog i b{position:absolute;inset:0;inset-inline-end:auto;background:var(--rec);transition:width .35s}
+.card{background:var(--card);border-radius:16px;box-shadow:0 1px 2px #0001,0 12px 40px #0000000f;overflow:hidden}
+.clap{background:#15171a;color:#f3f4f6}
+.stripes{height:22px;background:repeating-linear-gradient(-45deg,#f3f4f6 0 16px,#15171a 16px 32px)}
+.slate{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));font-size:13px;border-top:1px solid #3a3e44}
+.slate div{padding:8px 14px;border-inline-start:1px solid #3a3e44}.slate div:first-child{border:0}
+.slate b{display:block;font-family:"Readex Pro",sans-serif;font-size:17px}
+.rec{display:inline-flex;align-items:center;gap:6px}.rec i{width:9px;height:9px;border-radius:50%;background:var(--rec);animation:bl 1.6s infinite}
+@keyframes bl{50%{opacity:.25}}
+.body{padding:clamp(20px,5vw,36px)}
+.q{font-size:clamp(22px,4.6vw,28px)}
+.hint{color:var(--mute);margin:8px 0 0;font-size:15px}
+.opts{display:grid;gap:10px;margin-top:22px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:start;font:inherit;color:inherit;background:var(--chip);border:2px solid transparent;border-radius:12px;padding:12px 14px;min-height:54px;cursor:pointer;transition:border-color .15s,transform .15s}
+.opt:hover{border-color:var(--line)}
+.opt .k{flex:none;width:28px;height:28px;border-radius:7px;display:grid;place-items:center;font-size:13px;font-weight:700;border:1px solid var(--line);color:var(--mute)}
+.opt[aria-pressed=true]{border-color:var(--ink);background:var(--card)}
+.opt[aria-pressed=true] .k{background:var(--pick);border-color:var(--pick);color:#3a2c00}
+.scale{margin-top:18px;display:grid;gap:16px}
+.srow .lbl{font-weight:500;margin-bottom:6px}
+.dots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.dot{font:inherit;font-family:"Readex Pro",sans-serif;min-height:46px;border-radius:10px;border:2px solid transparent;background:var(--chip);color:inherit;cursor:pointer}
+.dot[aria-pressed=true]{background:var(--pick);color:#3a2c00;border-color:var(--pick)}
+.ends{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mute);margin-top:6px}
+label.f{display:block;margin-top:18px;font-weight:500}
+input[type=text],textarea{display:block;width:100%;margin-top:6px;font:inherit;font-size:16px;color:inherit;background:var(--chip);border:2px solid transparent;border-radius:12px;padding:12px 14px}
+textarea{min-height:130px;resize:vertical}
+input:focus,textarea:focus{outline:none;border-color:var(--ink)}
+.nav{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:26px}
+.btn{font:inherit;font-weight:700;min-height:48px;padding:0 22px;border-radius:12px;border:0;background:var(--rec);color:#fff;cursor:pointer}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.ghost{background:transparent;color:var(--mute);font-weight:500;padding:0 8px}
+button:focus-visible{outline:3px solid var(--pick);outline-offset:2px}
+.big{font-size:clamp(30px,6vw,40px)}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.facts span{background:var(--chip);border-radius:20px;padding:4px 12px;font-size:14px}
+.privacy{margin-top:18px;font-size:14px;color:var(--mute);border-inline-start:3px solid var(--pick);padding-inline-start:12px}
+.res{display:grid;gap:12px;margin-top:20px}
+.res .box{background:var(--chip);border-radius:12px;padding:14px 16px}
+.res h3{font-family:"Readex Pro",sans-serif;font-size:15px;margin:0 0 6px;color:var(--mute);font-weight:500}
+.res .sk{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+.res .sk small{color:var(--mute);text-align:end}
+.status{margin-top:18px;padding:12px 14px;border-radius:12px;font-weight:500}
+.status.ok{background:light-dark(#e7f6ec,#163322);color:light-dark(#11602f,#8be0a8)}
+.status.wait{background:var(--chip)}
+pre{white-space:pre-wrap;background:var(--chip);border-radius:12px;padding:12px;font:13px/1.6 "IBM Plex Sans Arabic",sans-serif;max-height:220px;overflow:auto}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:14px;color:var(--mute)}
+#dash{display:none}
+.dash h2{font-size:24px;margin:26px 0 10px}
+.bar{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 3.2em;gap:10px;align-items:center;font-size:14px;padding:4px 0}
+.track{height:12px;background:var(--line);border-radius:6px;overflow:hidden}.track b{display:block;height:100%;background:#8f99a6}
+.track b.low{background:var(--rec)}
+.num{text-align:left;font-family:"Readex Pro",sans-serif;white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:start;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mute);font-weight:500}
+.scroll{overflow-x:auto}
+#toast{position:fixed;bottom:18px;inset-inline-start:50%;transform:translateX(50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:8px;opacity:0;transition:opacity .3s;pointer-events:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media(max-width:600px){.bar{grid-template-columns:1fr 3em}.bar .track{grid-column:1/-1;order:3}}
+</style></head>
+<body>
+<div class="shell">
+  <div class="top"><span>دورة صناعة المحتوى المؤسسي</span></div>
+  <div class="prog" id="prog" aria-hidden="true"></div>
+  <div class="card" id="card">
+    <div class="clap"><div class="stripes"></div><div class="slate"><div>المشهد<b id="sc">—</b></div><div>اللقطة<b id="sh">—</b></div><div><span class="rec"><i></i> تسجيل</span><b id="sn">التقييم القبلي</b></div></div></div>
+    <div class="body" id="body"><p class="hint">جارٍ التحميل…</p></div>
+  </div>
+</div>
+<div id="toast" role="status"></div>
+<script>
+/* ضع هنا رابط استقبال الإجابات (مثلاً رابط Google Apps Script). اتركه فارغاً لعرض زر النسخ فقط. */
+const ENDPOINT="";
+{
+const SEC=['ملفك المهني','مهاراتك','حدسك كصانع محتوى','كيف يعمل فريقك','صوتك'];
+const KH='ليست اختباراً ولا تُحسب عليك. اختر ما تراه أقرب دون بحث، أو «لا أعرف».';
+const Q=[
+ {id:'who',s:0,t:'info',q:'أولاً، من أنت؟',h:'حتى نوزّع فرق العمل بتوازن.'},
+ {id:'p1',s:0,t:'one',q:'ما طبيعة عملك الأساسية في القسم؟',o:['كتابة المحتوى','التصميم','التصوير والمونتاج','إدارة الحسابات والتفاعل','التخطيط والإشراف','أخرى']},
+ {id:'p2',s:0,t:'one',q:'كم سنة خبرتك في صناعة المحتوى؟',o:['أقل من سنة','من سنة إلى سنتين','من ٣ إلى ٥ سنوات','أكثر من ٥ سنوات']},
+ {id:'p3',s:0,t:'many',q:'على أي القنوات تعمل حالياً؟',h:'اختر كل ما ينطبق.',o:['لينكدإن','تيك توك','إنستجرام','الموقع الرسمي للجامعة','قنوات أخرى']},
+ {id:'p4',s:0,t:'one',q:'بأي لغة تكتب المحتوى غالباً؟',o:['العربية','الإنجليزية','كلتاهما']},
+ {id:'r1',s:1,t:'scale',q:'كيف ترى نفسك في الكتابة؟',h:'١ = أبدأ للتو · ٥ = أستطيع تدريب غيري',items:[['ar','كتابة محتوى عربي احترافي'],['en','كتابة محتوى إنجليزي احترافي'],['adapt','تكييف الرسالة نفسها لكل منصة'],['script','كتابة سكربت فيديو قصير']]},
+ {id:'r2',s:1,t:'scale',q:'وفي الإنتاج والأدوات؟',h:'١ = أبدأ للتو · ٥ = أستطيع تدريب غيري',items:[['video','التصوير والمونتاج بالجوال'],['design','التصميم (Canva أو غيره)'],['ai','استخدام الذكاء الاصطناعي في الكتابة']]},
+ {id:'r3',s:1,t:'scale',q:'وفي الأرقام والتنظيم؟',h:'١ = أبدأ للتو · ٥ = أستطيع تدريب غيري',items:[['analytics','قراءة إحصاءات المنصات'],['decide','تحويل الإحصاءات إلى قرارات تحسين'],['plan','التخطيط والتقويم التحريري'],['coord','التنسيق مع جهات الجامعة الأخرى']]},
+ {id:'k1',s:2,t:'one',q:'أي مؤشر يعكس جودة مقطع تيك توك بدقة أكبر؟',h:KH,o:['عدد الإعجابات','عدد المتابعين','نسبة إكمال المشاهدة','عدد الوسوم','لا أعرف']},
+ {id:'k2',s:2,t:'one',q:'منشور على إنستجرام وصل إلى عدد كبير، لكن الحفظ والمشاركة شبه معدومين. ماذا يعني ذلك غالباً؟',h:KH,o:['الشكل جذب الانتباه لكن القيمة ضعيفة','المحتوى ممتاز','يجب النشر أكثر','الخوارزمية تعاقب الحساب','لا أعرف']},
+ {id:'k3',s:2,t:'one',q:'ما القناة والأسلوب الأنسب لإعلان شراكة بحثية مع جهة صناعية؟',h:KH,o:['تيك توك بترند رائج','ستوري إنستجرام فقط','لا يُعلن إلا على الموقع','لينكدإن بصياغة مهنية تذكر الشريك وأثر الشراكة','لا أعرف']},
+ {id:'k4',s:2,t:'one',q:'كيف يُحسب معدل التفاعل على لينكدإن عادةً؟',h:KH,o:['التفاعلات ÷ عدد المتابعين','التفاعلات ÷ مرات الظهور × ١٠٠','عدد التعليقات فقط','مرات الظهور ÷ عدد المتابعين','لا أعرف']},
+ {id:'k5',s:2,t:'one',q:'ماذا يجب أن تتضمن الفقرة الأولى من خبر الموقع؟',h:KH,o:['شكر الحضور','خلفية تاريخية عن الموضوع','أهم المعلومات: من، ماذا، متى، أين، لماذا','اقتباس من أحد المسؤولين','لا أعرف']},
+ {id:'k6',s:2,t:'one',q:'تريد صياغة خبر عن بحث لم يُعلَن بعد بمساعدة الذكاء الاصطناعي. ما التصرف الأصح؟',h:KH,o:['عدم إدخال تفاصيل غير منشورة والالتزام بسياسة الجامعة','إدخال ملف البحث كاملاً للحصول على دقة أكبر','نشر الناتج مباشرة لأنه دقيق','تجنّب الذكاء الاصطناعي نهائياً','لا أعرف']},
+ {id:'k7',s:2,t:'one',q:'ما أهم ما يجعل أمر الذكاء الاصطناعي (Prompt) فعّالاً؟',h:KH,o:['أن يكون قصيراً جداً','كتابته بالإنجليزية دائماً','تكراره عدة مرات','وضوح السياق والجمهور والنبرة والمطلوب','لا أعرف']},
+ {id:'k8',s:2,t:'one',q:'أي مؤشر على الموقع يدل على أن الخبر قُرئ فعلاً؟',h:KH,o:['عدد الأخبار المنشورة','مدة التفاعل مع الصفحة','عدد الصور في الخبر','طول الخبر','لا أعرف']},
+ {id:'o1',s:3,t:'one',q:'هل لدى فريقك دليل تحريري أو دليل هوية مكتوب؟',o:['نعم، ونطبّقه','نعم، لكنه لا يُطبَّق','لا يوجد','لا أعرف']},
+ {id:'o2',s:3,t:'many',q:'كيف تصلكم طلبات المحتوى من الكليات والإدارات غالباً؟',h:'اختر كل ما ينطبق.',o:['نموذج طلب رسمي','البريد الإلكتروني','الرسائل الفورية','بشكل غير منتظم']},
+ {id:'o3',s:3,t:'one',q:'كم يستغرق اعتماد منشور عادي حتى يُنشر؟',o:['في نفس اليوم','يوم إلى يومين','من ٣ إلى ٥ أيام','أكثر من ذلك']},
+ {id:'o4',s:3,t:'one',q:'كم مرة تراجعون إحصاءات الحسابات؟',o:['أسبوعياً','شهرياً','عند الطلب فقط','لا نراجعها']},
+ {id:'o5',s:3,t:'text',short:1,q:'ما أدوات الذكاء الاصطناعي التي تستخدمها حالياً؟',h:'اكتب «لا شيء» إن لم تستخدم أياً منها.'},
+ {id:'o6',s:3,t:'one',q:'أين تجد نفسك أكثر إنتاجية؟',o:['العمل الفردي','العمل ضمن فريق','حسب طبيعة المهمة']},
+ {id:'f1',s:4,t:'text',q:'ما أكبر تحدٍّ يواجهك في صناعة محتوى الجامعة؟'},
+ {id:'f2',s:4,t:'text',q:'ما المهارة الواحدة التي تريد أن تخرج بها من الدورة؟'},
+ {id:'f3',s:4,t:'text',q:'شاركنا رابط محتوى صنعته وتفخر به، ولماذا تفخر به.',h:'اختياري.'}
+];
+const SK={};Q.filter(x=>x.t==='scale').forEach(x=>x.items.forEach(([k,l])=>SK[k]=l));
+const GO={ar:'أساسيات كتابة المحتوى · اليوم الثاني',en:'أساسيات كتابة المحتوى · اليوم الثاني',adapt:'منصة لكل هدف · اليوم الأول',script:'أساسيات كتابة المحتوى · اليوم الثاني',video:'الإنتاج المرئي · اليوم الثاني',design:'الإنتاج المرئي · اليوم الثاني',ai:'الكتابة بمساعدة الذكاء الاصطناعي · اليوم الثاني',analytics:'قراءة نتائج المحتوى · اليوم الثالث',decide:'من الأرقام إلى القرار · اليوم الثالث',plan:'مرحلة المشروع ٣ · اليوم الثالث',coord:'العمل المؤسسي المنظم · اليوم الأول'};
+const AR='٠١٢٣٤٥٦٧٨٩',ar=n=>String(n).replace(/\d/g,d=>AR[d]);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const KEY='pre-kfupm-v1';
+let st={i:-1,a:{}};
+try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&v.a)st=v}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+let prior=false,sent=null;
+const toast=t=>{const e=$('toast');e.textContent=t;e.style.opacity=1;setTimeout(()=>e.style.opacity=0,1800)};
+
+function answered(q){const v=st.a[q.id];
+  if(q.t==='info')return !!(v&&v.name&&v.name.trim());
+  if(q.t==='one')return Number.isInteger(v);
+  if(q.t==='many')return Array.isArray(v)&&v.length>0;
+  if(q.t==='scale')return !!v&&q.items.every(([k])=>v[k]);
+  return true}
+function progress(){
+  const cur=st.i<0?-1:st.i>=Q.length?5:Q[st.i].s;
+  $('prog').innerHTML=SEC.map((s,k)=>{const qs=Q.filter(q=>q.s===k),done=st.i>=Q.length?qs.length:Q.slice(0,Math.max(st.i,0)).filter(q=>q.s===k).length;return `<i title="${s}"><b style="width:${k<cur?100:Math.round(done/qs.length*100)}%"></b></i>`}).join('');
+  if(st.i<0||st.i>=Q.length){$('sc').textContent=st.i<0?'البداية':'الختام';$('sh').textContent='—';return}
+  const q=Q[st.i],qs=Q.filter(x=>x.s===q.s);
+  $('sc').textContent=ar(q.s+1)+' · '+SEC[q.s];$('sh').textContent=ar(qs.indexOf(q)+1)+' من '+ar(qs.length)}
+
+function render(){
+  progress();const b=$('body');
+  if(st.i<0){b.innerHTML=`<h1 class="q big">قبل أن نبدأ التصوير</h1>
+   <p class="hint" style="font-size:17px">نريد أن نعرفك قليلاً لنصمم الدورة على مقاسك: ما نتوسع فيه، وما نختصره، وكيف نشكّل فرق العمل. في النهاية تحصل على بطاقة بنقاط قوتك وما ينتظرك في الدورة.</p>
+   <div class="facts"><span>٥ مشاهد</span><span>${ar(Q.length)} لقطة قصيرة</span><span>نحو ١٠ دقائق</span><span>يُحفظ تقدمك تلقائياً</span></div>
+   <p class="privacy">إجاباتك يطّلع عليها المدرب فقط، وتُستخدم لتصميم الدورة، لا لتقييم أدائك الوظيفي.</p>
+   ${prior?'<p class="hint">أرسلت إجاباتك من قبل. يمكنك مراجعتها وتعديلها ثم إرسالها مجدداً.</p>':''}
+   <div class="nav"><span></span><button class="btn" id="go">${Object.keys(st.a).length?'تابع من حيث توقفت':'لنبدأ'}</button></div>`;
+   $('go').onclick=()=>{st.i=Object.keys(st.a).length?Math.min(firstOpen(),Q.length-1):0;save();render()};return}
+  if(st.i>=Q.length){return finish()}
+  const q=Q[st.i],v=st.a[q.id];let h=`<h2 class="q">${q.q}</h2>${q.h?`<p class="hint">${q.h}</p>`:''}`;
+  if(q.t==='info'){const w=v||{};h+=`<label class="f" for="nm">اسمك</label><input type="text" id="nm" autocomplete="name" value="${esc(w.name)}"><label class="f" for="tt">مسماك الوظيفي <span class="hint">(اختياري)</span></label><input type="text" id="tt" value="${esc(w.title)}">`}
+  if(q.t==='one'||q.t==='many')h+=`<div class="opts" role="${q.t==='one'?'radiogroup':'group'}">${q.o.map((o,k)=>`<button type="button" class="opt" data-k="${k}" aria-pressed="${q.t==='one'?v===k:(v||[]).includes(k)}"><span class="k">${ar(k+1)}</span><span>${o}</span></button>`).join('')}</div>`;
+  if(q.t==='scale'){const w=v||{};h+=`<div class="scale">${q.items.map(([k,l])=>`<div class="srow"><div class="lbl">${l}</div><div class="dots" role="radiogroup" aria-label="${l}">${[1,2,3,4,5].map(n=>`<button type="button" class="dot" data-s="${k}" data-n="${n}" aria-pressed="${w[k]===n}">${ar(n)}</button>`).join('')}</div></div>`).join('')}<div class="ends"><span>أبدأ للتو</span><span>أدرّب غيري</span></div></div>`}
+  if(q.t==='text')h+=q.short?`<input type="text" id="tx" value="${esc(v)}" style="margin-top:18px">`:`<textarea id="tx" style="margin-top:18px">${esc(v)}</textarea>`;
+  const last=st.i===Q.length-1;
+  h+=`<div class="nav"><button class="btn ghost" id="back">السابق</button><button class="btn" id="next">${last?'إنهاء وإرسال':q.t==='text'&&!v?'تخطَّ':'التالي'}</button></div>`;
+  b.innerHTML=h;
+  const nx=$('next');const upd=()=>{nx.disabled=!answered(q);if(q.t==='text')nx.textContent=last?'إنهاء وإرسال':(st.a[q.id]||'').trim()?'التالي':'تخطَّ'};upd();
+  $('back').onclick=()=>{st.i--;save();render()};
+  nx.onclick=()=>{if(!answered(q))return;st.i++;save();render()};
+  if(q.t==='info'){const f=()=>{st.a.who={name:$('nm').value.slice(0,80),title:$('tt').value.slice(0,80)};save();upd()};$('nm').oninput=f;$('tt').oninput=f;$('nm').focus()}
+  if(q.t==='text'){const t=$('tx');t.oninput=()=>{st.a[q.id]=t.value.slice(0,1500);save();upd()};t.focus()}
+  b.querySelectorAll('.opt').forEach(el=>el.onclick=()=>pick(q,+el.dataset.k));
+  b.querySelectorAll('.dot').forEach(el=>el.onclick=()=>{const w={...(st.a[q.id]||{})};w[el.dataset.s]=+el.dataset.n;st.a[q.id]=w;save();
+    b.querySelectorAll(`.dot[data-s="${el.dataset.s}"]`).forEach(d=>d.setAttribute('aria-pressed',d===el));upd()});
+}
+let adv=null;
+function pick(q,k){
+  if(q.t==='one'){st.a[q.id]=k;save();$('body').querySelectorAll('.opt').forEach(e=>e.setAttribute('aria-pressed',+e.dataset.k===k));$('next').disabled=false;clearTimeout(adv);adv=setTimeout(()=>{if(Q[st.i]===q){st.i++;save();render()}},320)}
+  else{const s=new Set(st.a[q.id]||[]);s.has(k)?s.delete(k):s.add(k);st.a[q.id]=[...s].sort();save();$('body').querySelectorAll('.opt').forEach(e=>e.setAttribute('aria-pressed',s.has(+e.dataset.k)));$('next').disabled=!s.size}
+}
+const firstOpen=()=>{const k=Q.findIndex(q=>q.t!=='text'&&!answered(q));return k<0?Q.length-1:k};
+document.addEventListener('keydown',e=>{
+  if(st.i<0||st.i>=Q.length||/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;
+  const q=Q[st.i],n='١٢٣٤٥٦٧٨٩'.indexOf(e.key)>=0?'١٢٣٤٥٦٧٨٩'.indexOf(e.key):'123456789'.indexOf(e.key);
+  if(n>=0&&q.o&&n<q.o.length){pick(q,n);if(q.t==='many')render()}
+  if(e.key==='Enter'&&answered(q)){st.i++;save();render()}
+});
+
+function skills(a){const o={};Q.filter(x=>x.t==='scale').forEach(x=>Object.assign(o,a[x.id]||{}));return o}
+function asText(){return 'التقييم القبلي — دورة صناعة المحتوى المؤسسي\n'+Q.map(q=>{const v=st.a[q.id];let t;
+  if(q.t==='info')t=(v?.name||'')+(v?.title?' — '+v.title:'');else if(q.t==='one')t=q.o[v];else if(q.t==='many')t=(v||[]).map(k=>q.o[k]).join('، ');
+  else if(q.t==='scale')t=q.items.map(([k,l])=>l+': '+(v?.[k]??'—')).join(' | ');else t=v||'—';return '• '+q.q+'\n  '+t}).join('\n')}
+
+function flat(){const f={};Q.forEach(q=>{const v=st.a[q.id];
+  if(q.t==='info'){f.name=v?.name||'';f.title=v?.title||''}
+  else if(q.t==='one')f[q.id]=Number.isInteger(v)?q.o[v]:'';
+  else if(q.t==='many')f[q.id]=(v||[]).map(k=>q.o[k]).join('، ');
+  else if(q.t==='scale')q.items.forEach(([k])=>f[k]=v?.[k]??'');
+  else f[q.id]=v||''});return f}
+async function submit(){
+  if(!ENDPOINT){sent=false;return}
+  const doc={at:new Date().toISOString(),...flat()};
+  try{await Promise.race([fetch(ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(doc)}),new Promise((_,r)=>setTimeout(()=>r(new Error('t')),12000))]);sent=true;prior=true;try{localStorage.setItem(KEY+'-sent','1')}catch(e){}}catch(e){sent=false}
+}
+async function finish(){
+  const sk=skills(st.a),arr=Object.entries(sk).sort((x,y)=>y[1]-x[1]);
+  const top=arr.slice(0,2),low=arr.slice().reverse().slice(0,3);
+  const name=(st.a.who?.name||'').trim().split(/\s+/)[0]||'';
+  $('body').innerHTML=`<h2 class="q big">انتهى التصوير${name?'، '+esc(name):''}</h2>
+   <p class="hint">هذه بطاقتك من واقع تقييمك لنفسك.</p>
+   <div class="res"><div class="box"><h3>نقاط قوتك</h3>${top.map(([k,v])=>`<div class="sk"><span>${SK[k]}</span><small>${ar(v)} من ٥</small></div>`).join('')}<p class="hint" style="margin-top:6px">ستكون مرجعاً لزملائك في فريقك في هذه المحاور.</p></div>
+   <div class="box"><h3>أين ستنمو أكثر في الدورة</h3>${low.map(([k])=>`<div class="sk"><span>${SK[k]}</span><small>${GO[k]}</small></div>`).join('')}</div></div>
+   <div id="stat" class="status wait">جارٍ إرسال إجاباتك…</div>
+   <div class="nav"><button class="btn ghost" id="back">مراجعة الإجابات</button><span></span></div>`;
+  $('back').onclick=()=>{st.i=Q.length-1;save();render()};
+  await submit();
+  const s=$('stat');if(!s)return;
+  if(sent){s.className='status ok';s.textContent='وصلت إجاباتك إلى المدرب. شكراً لك، نراك في الدورة.'}
+  else{s.className='status wait';s.innerHTML='لم نتمكن من إرسال إجاباتك تلقائياً. انسخها وأرسلها إلى المدرب عبر القناة التي وصلك منها الرابط.<pre id="txt"></pre><button class="btn" id="cp">نسخ الإجابات</button>';
+    $('txt').textContent=asText();
+    $('cp').onclick=async()=>{try{await navigator.clipboard.writeText(asText());toast('تم النسخ')}catch(e){toast('حدّد النص وانسخه يدوياً')}}}
+}
+
+render();
+try{prior=localStorage.getItem(KEY+'-sent')==='1';if(prior&&st.i<0)render()}catch(e){}
+}
+</script>
+</body>
+</html>
