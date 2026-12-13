@@ -261,7 +261,13 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator{
   function saveNews(){ _wcall("saveNews", Array.prototype.slice.call(arguments)); }
   function saveRSS(){ _wcall("saveRSS", Array.prototype.slice.call(arguments)); }
   function saveSettings(){ _wcall("saveSettings", Array.prototype.slice.call(arguments)); }
-  function saveSocials(){ _wcall("saveSocials", Array.prototype.slice.call(arguments)); }
+  function applyQuraishvoiceSocials(){
+  document.getElementById('sc-ig').value='https://www.instagram.com/quraishvoice';
+  document.getElementById('sc-tiktok').value='https://www.tiktok.com/@quraishvoice';
+  document.getElementById('sc-sn').value='https://snapchat.com/t/qs3vG1SZ';
+  saveSocials();
+}
+function saveSocials(){ _wcall("saveSocials", Array.prototype.slice.call(arguments)); }
   function saveYT(){ _wcall("saveYT", Array.prototype.slice.call(arguments)); }
   function sendNewsletter(){ _wcall("sendNewsletter", Array.prototype.slice.call(arguments)); }
   function sendTestNewsletter(){ _wcall("sendTestNewsletter", Array.prototype.slice.call(arguments)); }
@@ -872,8 +878,9 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator{
           <div class="fg"><label>يوتيوب</label><input type="url" id="sc-yt" placeholder="https://youtube.com/@username"></div>
           <div class="fg"><label>لينكدإن</label><input type="url" id="sc-li" placeholder="https://linkedin.com/in/username"></div>
           <div class="fg"><label>سناب شات</label><input type="url" id="sc-sn" placeholder="https://snapchat.com/add/username"></div>
+          <div class="fg"><label>تيك توك</label><input type="url" id="sc-tiktok" placeholder="https://tiktok.com/@username"></div>
         </div>
-        <div class="form-actions"><button class="btn btn-primary btn-sm" onclick="saveSocials()">حفظ الروابط</button></div>
+        <div class="form-actions"><button class="btn btn-primary btn-sm" onclick="saveSocials()">حفظ الروابط</button> <button class="btn btn-sm" onclick="applyQuraishvoiceSocials()">⚡ تطبيق حسابات @quraishvoice (انستقرام + تيك توك + سناب)</button></div>
       </div>
       <div class="card">
         <div class="card-header"><span class="card-title">روابط شراء الكتب</span></div>
@@ -1699,7 +1706,8 @@ function loadSettings(){
   if(s.bio)document.getElementById('s-bio').value=s.bio;
   if(s.price)document.getElementById('s-price').value=s.price;
   const sc=JSON.parse(localStorage.getItem('admin-socials')||'{}');
-  ['tw','ig','yt','li','sn'].forEach(k=>{if(sc[k])document.getElementById('sc-'+k).value=sc[k];});
+  ['tw','ig','yt','li','sn','tiktok'].forEach(k=>{if(sc[k]){var e=document.getElementById('sc-'+k);if(e)e.value=sc[k];}});
+  db.collection('settings').doc('socials').get().then(function(d){if(d.exists){var x=d.data();['tw','ig','yt','li','sn','tiktok'].forEach(function(k){if(x[k]){var e=document.getElementById('sc-'+k);if(e)e.value=x[k];}});}}).catch(function(){});
 }
 function saveSettings(){
   const s={
@@ -1715,7 +1723,7 @@ function saveSettings(){
 }
 function saveSocials(){
   const sc={};
-  ['tw','ig','yt','li','sn'].forEach(k=>sc[k]=document.getElementById('sc-'+k).value);
+  ['tw','ig','yt','li','sn','tiktok'].forEach(k=>{var e=document.getElementById('sc-'+k);sc[k]=e?e.value:'';});
   localStorage.setItem('admin-socials',JSON.stringify(sc));
   db.collection('settings').doc('socials').set(sc).then(()=>toast('تم حفظ روابط التواصل! ✓')).catch(()=>toast('حُفظ محلياً فقط'));
 }
@@ -4809,8 +4817,9 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator{
           <div class="fg"><label>يوتيوب</label><input type="url" id="sc-yt" placeholder="https://youtube.com/@username"></div>
           <div class="fg"><label>لينكدإن</label><input type="url" id="sc-li" placeholder="https://linkedin.com/in/username"></div>
           <div class="fg"><label>سناب شات</label><input type="url" id="sc-sn" placeholder="https://snapchat.com/add/username"></div>
+          <div class="fg"><label>تيك توك</label><input type="url" id="sc-tiktok" placeholder="https://tiktok.com/@username"></div>
         </div>
-        <div class="form-actions"><button class="btn btn-primary btn-sm" onclick="saveSocials()">حفظ الروابط</button></div>
+        <div class="form-actions"><button class="btn btn-primary btn-sm" onclick="saveSocials()">حفظ الروابط</button> <button class="btn btn-sm" onclick="applyQuraishvoiceSocials()">⚡ تطبيق حسابات @quraishvoice (انستقرام + تيك توك + سناب)</button></div>
       </div>
       <div class="card">
         <div class="card-header"><span class="card-title">روابط شراء الكتب</span></div>
