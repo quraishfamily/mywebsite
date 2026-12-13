@@ -332,6 +332,7 @@ function saveSocials(){ _wcall("saveSocials", Array.prototype.slice.call(argumen
       <div class="nav-item" onclick="showPage('voiceover')"><span class="nav-icon">🎙️</span>تعليق صوتي<span class="nav-badge" id="badge-vo" style="display:none">0</span></div>
       <div class="nav-item" onclick="showPage('events')"><span class="nav-icon">🎤</span>تقديم الاحتفالات<span class="nav-badge" id="badge-events" style="display:none">0</span></div>
       <div class="nav-item" onclick="showPage('cal-bookings')"><span class="nav-icon">📅</span>حجوزات الاستشارة<span class="nav-badge" id="badge-cal-bookings" style="display:none">0</span></div>
+      <div class="nav-item" onclick="showPage('book-orders')"><span class="nav-icon">📚</span>مبيعات الكتب<span class="nav-badge" id="badge-book-orders" style="display:none">0</span></div>
       <div class="nav-item" onclick="showPage('consulting')"><span class="nav-icon">💼</span>طلبات استشارة قديمة<span class="nav-badge" id="badge-consulting" style="display:none">0</span></div>
       <div class="nav-item" onclick="showPage('regs')"><span class="nav-icon">📋</span>تسجيلات الدورات<span class="nav-badge" id="badge-regs" style="display:none">0</span></div>
 
@@ -830,6 +831,95 @@ function saveSocials(){ _wcall("saveSocials", Array.prototype.slice.call(argumen
         <div id="cal-other-table"></div>
       </div>
     </div>
+    <!-- BOOKS STORE -->
+    <div class="page" id="page-book-orders">
+      <div class="page-header">
+        <div class="page-title">📚 مبيعات الكتب</div>
+        <div class="page-sub">طلبات الكتب — أكواد الخصم — الأسعار والعروض وحسابات الدفع</div>
+      </div>
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.2rem;">
+        <button class="btn btn-primary btn-sm" id="bk-tab-orders" onclick="bkTab('orders')">📦 الطلبات</button>
+        <button class="btn btn-outline btn-sm" id="bk-tab-codes" onclick="bkTab('codes')">🏷️ أكواد الخصم</button>
+        <button class="btn btn-outline btn-sm" id="bk-tab-settings" onclick="bkTab('settings')">⚙️ الأسعار والعروض والدفع</button>
+      </div>
+
+      <div id="bk-pane-orders">
+        <div class="card" style="margin-bottom:1.2rem;">
+          <div class="card-header"><span class="card-title">⏳ بانتظار التأكيد (تحقق من التحويل)</span></div>
+          <div id="bk-t-pending"></div>
+        </div>
+        <div class="card" style="margin-bottom:1.2rem;">
+          <div class="card-header"><span class="card-title">🚚 مؤكدة — بانتظار الشحن / إرسال الكتاب</span></div>
+          <div id="bk-t-confirmed"></div>
+        </div>
+        <div class="card" style="margin-bottom:1.2rem;">
+          <div class="card-header"><span class="card-title">✅ مكتملة</span></div>
+          <div id="bk-t-completed"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">❌ مرفوضة</span></div>
+          <div id="bk-t-rejected"></div>
+        </div>
+      </div>
+
+      <div id="bk-pane-codes" style="display:none;">
+        <div class="card" style="margin-bottom:1.2rem;">
+          <div class="card-header"><span class="card-title">➕ كود خصم جديد</span></div>
+          <div class="form-grid">
+            <div class="fg"><label>الكود *</label><input type="text" id="dc-code" placeholder="مثال: AHMED20" style="direction:ltr;text-transform:uppercase;"></div>
+            <div class="fg"><label>نوع الخصم</label><select id="dc-type"><option value="percent">نسبة مئوية %</option><option value="fixed">مبلغ ثابت (ريال)</option></select></div>
+            <div class="fg"><label>قيمة الخصم *</label><input type="number" id="dc-value" min="1" placeholder="20"></div>
+            <div class="fg"><label>ينطبق على</label><select id="dc-books"><option value="all">الكتابين</option><option value="b1">لا بأس يا صديقي فقط</option><option value="b2">من الخوف إلى المايك فقط</option></select></div>
+            <div class="fg"><label>أقصى عدد استخدامات (0 = غير محدود)</label><input type="number" id="dc-max" min="0" value="0"></div>
+            <div class="fg"><label>تاريخ الانتهاء (اختياري)</label><input type="date" id="dc-exp"></div>
+          </div>
+          <div class="form-actions"><button class="btn btn-primary btn-sm" onclick="bkSaveCode()">حفظ الكود</button></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">🏷️ الأكواد الحالية</span></div>
+          <div id="bk-codes-table"></div>
+        </div>
+      </div>
+
+      <div id="bk-pane-settings" style="display:none;">
+        <div class="card" style="margin-bottom:1.2rem;">
+          <div class="card-header"><span class="card-title">💰 أسعار الكتب</span></div>
+          <div class="form-grid">
+            <div class="fg"><label>سعر «لا بأس يا صديقي» (ورقي) — ريال</label><input type="number" id="bs-b1Price" min="0"></div>
+            <div class="fg"><label>سعر «من الخوف إلى المايك» (إلكتروني) — ريال</label><input type="number" id="bs-b2Price" min="0"></div>
+            <div class="fg"><label>رسوم الشحن للكتاب الورقي (0 = مجاني)</label><input type="number" id="bs-shipping" min="0"></div>
+            <div class="fg"><label>رابط الكتاب الإلكتروني (Drive / Dropbox)</label><input type="url" id="bs-ebookLink" placeholder="https://..." style="direction:ltr;"></div>
+            <div class="fg"><label><input type="checkbox" id="bs-b1On" checked> عرض «لا بأس يا صديقي» للبيع</label></div>
+            <div class="fg"><label><input type="checkbox" id="bs-b2On" checked> عرض «من الخوف إلى المايك» للبيع</label></div>
+          </div>
+        </div>
+        <div class="card" style="margin-bottom:1.2rem;">
+          <div class="card-header"><span class="card-title">🔥 العرض الخاص</span></div>
+          <div class="form-grid">
+            <div class="fg"><label><input type="checkbox" id="bs-offerOn"> تفعيل العرض</label></div>
+            <div class="fg"><label>عنوان العرض</label><input type="text" id="bs-offerTitle" placeholder="مثال: عرض نهاية العام"></div>
+            <div class="fg"><label>سعر «لا بأس يا صديقي» في العرض</label><input type="number" id="bs-b1Offer" min="0"></div>
+            <div class="fg"><label>سعر «من الخوف إلى المايك» في العرض</label><input type="number" id="bs-b2Offer" min="0"></div>
+            <div class="fg"><label>سعر الكتابين معاً (اختياري)</label><input type="number" id="bs-bundlePrice" min="0"></div>
+            <div class="fg"><label>ينتهي العرض في (اختياري)</label><input type="date" id="bs-offerEnd"></div>
+          </div>
+        </div>
+        <div class="card" style="margin-bottom:1.2rem;">
+          <div class="card-header"><span class="card-title">🏦 حسابات استلام الدفع</span></div>
+          <div class="form-grid">
+            <div class="fg"><label>STC Pay (STC Bank) — اسم البنك</label><input type="text" id="bs-stcBank"></div>
+            <div class="fg"><label>STC Pay (STC Bank) — اسم المستفيد</label><input type="text" id="bs-stcName"></div>
+            <div class="fg"><label>STC Pay (STC Bank) — الآيبان</label><input type="text" id="bs-stcIban" style="direction:ltr;"></div>
+            <div class="fg"><label>STC Pay (STC Bank) — رقم الحساب</label><input type="text" id="bs-stcAcc" style="direction:ltr;"></div>
+            <div class="fg"><label>برق (البنك العربي الوطني) — اسم البنك</label><input type="text" id="bs-barqBank"></div>
+            <div class="fg"><label>برق (البنك العربي الوطني) — اسم المستفيد</label><input type="text" id="bs-barqName"></div>
+            <div class="fg"><label>برق (البنك العربي الوطني) — الآيبان</label><input type="text" id="bs-barqIban" style="direction:ltr;"></div>
+            <div class="fg"><label>برق (البنك العربي الوطني) — رقم الحساب</label><input type="text" id="bs-barqAcc" style="direction:ltr;"></div>
+          </div>
+        </div>
+        <div class="form-actions"><button class="btn btn-primary" onclick="bkSaveSettings()">💾 حفظ الإعدادات</button></div>
+      </div>
+    </div>
     <!-- MESSAGES -->
     <div class="page" id="page-messages">
       <div class="page-header">
@@ -1196,6 +1286,7 @@ function renderPage(id){
   else if(id==='regs'){renderRegsTable();markSeen('regs');}
   else if(id==='consulting'){renderConsultTable();markSeen('consulting');}
   else if(id==='cal-bookings'){renderCalBookings();loadAvailSummary();markSeenCalBookings('cal-bookings');}
+  else if(id==='book-orders'){bkTab('orders');}
   else if(id==='messages'){renderMsgsTable();markSeen('messages');}
   else if(id==='comments')renderCommentsTable();
 }
@@ -4404,6 +4495,224 @@ window._real_exportSingleEvent = exportSingleEvent;
 window._real_openEventQuoteModal = openEventQuoteModal;
 window._real_sendEventQuote = sendEventQuote;
 </script>
+
+<script>
+/* ===== BOOK STORE (admin) — global functions, no modules ===== */
+var BK_SETTINGS = {};
+var BK_FIELDS = ['b1Price','b2Price','shipping','ebookLink','offerTitle','b1Offer','b2Offer','bundlePrice','offerEnd','stcBank','stcName','stcAcc','stcIban','barqBank','barqName','barqAcc','barqIban'];
+var BK_CHECKS = ['b1On','b2On','offerOn'];
+
+function bkTab(t){
+  ['orders','codes','settings'].forEach(function(x){
+    var p=document.getElementById('bk-pane-'+x);if(p)p.style.display=(x===t)?'block':'none';
+    var b=document.getElementById('bk-tab-'+x);if(b)b.className='btn btn-sm '+(x===t?'btn-primary':'btn-outline');
+  });
+  if(t==='orders')renderBookOrdersPage();
+  if(t==='codes')bkLoadCodes();
+  if(t==='settings')bkLoadSettings();
+}
+
+function bkLoadSettings(){
+  db.collection('settings').doc('bookstore').get().then(function(d){
+    BK_SETTINGS=d.exists?d.data():{};
+    BK_FIELDS.forEach(function(k){var e=document.getElementById('bs-'+k);if(e)e.value=(BK_SETTINGS[k]===undefined||BK_SETTINGS[k]===null)?'':BK_SETTINGS[k];});
+    BK_CHECKS.forEach(function(k){var e=document.getElementById('bs-'+k);if(e)e.checked=(k==='offerOn')?!!BK_SETTINGS[k]:BK_SETTINGS[k]!==false;});
+  }).catch(function(){toast('تعذّر تحميل الإعدادات',true);});
+}
+function bkSaveSettings(){
+  var s={};
+  BK_FIELDS.forEach(function(k){
+    var e=document.getElementById('bs-'+k);if(!e)return;
+    var v=e.value.trim();
+    var numeric=['b1Price','b2Price','shipping','b1Offer','b2Offer','bundlePrice'].indexOf(k)>-1;
+    s[k]=numeric?(v===''?0:parseFloat(v)||0):v;
+  });
+  BK_CHECKS.forEach(function(k){var e=document.getElementById('bs-'+k);s[k]=!!(e&&e.checked);});
+  db.collection('settings').doc('bookstore').set(s,{merge:true}).then(function(){BK_SETTINGS=s;toast('تم حفظ إعدادات المتجر ✓');}).catch(function(){toast('خطأ في الحفظ',true);});
+}
+
+/* ---------- discount codes ---------- */
+function bkSaveCode(){
+  var code=document.getElementById('dc-code').value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g,'');
+  var val=parseFloat(document.getElementById('dc-value').value);
+  if(!code){toast('أدخل الكود (أحرف إنجليزية وأرقام)',true);return;}
+  if(!val||val<=0){toast('أدخل قيمة الخصم',true);return;}
+  var type=document.getElementById('dc-type').value;
+  if(type==='percent'&&val>100){toast('النسبة لا تزيد عن 100',true);return;}
+  db.collection('discount_codes').doc(code).get().then(function(old){
+    var used=old.exists?(old.data().used||0):0;
+    return db.collection('discount_codes').doc(code).set({
+      code:code,type:type,value:val,books:document.getElementById('dc-books').value,
+      maxUses:parseInt(document.getElementById('dc-max').value)||0,
+      expires:document.getElementById('dc-exp').value||'',active:true,used:used,timestamp:Date.now()
+    });
+  }).then(function(){
+    toast('تم حفظ الكود '+code+' ✓');
+    document.getElementById('dc-code').value='';document.getElementById('dc-value').value='';
+    bkLoadCodes();
+  }).catch(function(){toast('خطأ في حفظ الكود',true);});
+}
+function bkLoadCodes(){
+  var box=document.getElementById('bk-codes-table');if(!box)return;
+  db.collection('discount_codes').get().then(function(snap){
+    if(snap.empty){box.innerHTML='<p style="color:var(--text-muted);font-size:.85rem;padding:1rem;text-align:center;">لا توجد أكواد بعد</p>';return;}
+    var tbl=document.createElement('table');
+    tbl.innerHTML='<thead><tr><th>الكود</th><th>الخصم</th><th>ينطبق على</th><th>الاستخدام</th><th>الانتهاء</th><th>الحالة</th><th>إجراءات</th></tr></thead>';
+    var tb=document.createElement('tbody');
+    var names={all:'الكتابين',b1:'لا بأس يا صديقي',b2:'من الخوف إلى المايك'};
+    snap.forEach(function(doc){
+      var c=doc.data();var tr=document.createElement('tr');
+      tr.innerHTML=['<td><b style="font-family:monospace;color:var(--gold);">'+escHtml(c.code||doc.id)+'</b></td>',
+        '<td>'+(c.type==='percent'?escHtml(String(c.value))+'%':escHtml(String(c.value))+' ريال')+'</td>',
+        '<td>'+escHtml(names[c.books]||'الكتابين')+'</td>',
+        '<td>'+(c.used||0)+(c.maxUses>0?' / '+c.maxUses:' / ∞')+'</td>',
+        '<td>'+escHtml(c.expires||'—')+'</td>',
+        '<td>'+(c.active===false?'<span class="badge" style="background:rgba(244,67,54,.15);color:#f44336;">معطّل</span>':'<span class="badge badge-green">فعّال</span>')+'</td>',
+        '<td></td>'].join('');
+      var td=tr.cells[6];
+      var t=document.createElement('button');t.className='btn btn-outline btn-sm';t.style.marginLeft='.3rem';
+      t.textContent=c.active===false?'تفعيل':'تعطيل';
+      (function(id,act){t.addEventListener('click',function(){db.collection('discount_codes').doc(id).update({active:!act}).then(bkLoadCodes);});})(doc.id,c.active!==false);
+      var d=document.createElement('button');d.className='btn btn-danger btn-sm';d.textContent='🗑 حذف';
+      (function(id){d.addEventListener('click',function(){confirm_action(function(){db.collection('discount_codes').doc(id).delete().then(function(){toast('تم الحذف');bkLoadCodes();});});});})(doc.id);
+      td.appendChild(t);td.appendChild(d);tb.appendChild(tr);
+    });
+    tbl.appendChild(tb);box.innerHTML='';box.appendChild(tbl);
+  }).catch(function(){box.innerHTML='<p style="color:var(--red);">خطأ في التحميل</p>';});
+}
+
+/* ---------- orders ---------- */
+function bkItemsText(o){return (o.items||[]).map(function(i){return i.title+' × '+i.qty;}).join('، ');}
+function bkMail(o,subject,lines){
+  return emailjs.send('service_6g3odwb','bozx1s3',{
+    from_name:'أحمد قريش',from_email:'quraishvoice@gmail.com',to_email:o.email||'',phone:o.phone||'',
+    subject:subject,message:lines.join('\n'),course:'طلب كتب',notes:'-',time:new Date().toLocaleString('ar-SA')
+  },{publicKey:'QnIPBoSRBkpNWiNt4'});
+}
+function bkNeedsMore(o){
+  var needShip=o.hasPaper&&!o.shipped;
+  var needEbook=o.hasEbook&&!o.ebookSent;
+  return needShip||needEbook;
+}
+function bkMaybeComplete(id,o){
+  if(!bkNeedsMore(o)){db.collection('book_orders').doc(id).update({status:'completed'});}
+}
+function bkConfirm(o){
+  db.collection('book_orders').doc(o.orderId).update({status:'confirmed'}).then(function(){
+    bkMail(o,'تأكيد طلبك '+o.orderId+' — أحمد قريش',['السلام عليكم '+(o.name||'')+'،','','تم التحقق من التحويل وتأكيد طلبك رقم '+o.orderId+':',bkItemsText(o),'',(o.hasPaper?'سيُشحن الكتاب الورقي إلى عنوانك الوطني وسنرسل لك رقم التتبع.':''),(o.hasEbook?'سيصلك الكتاب الإلكتروني على هذا البريد.':''),'','شكراً لك — أحمد قريش']).catch(function(){});
+    toast('تم تأكيد الطلب ✓');renderBookOrdersPage();bkBadge();
+  }).catch(function(){toast('خطأ في التأكيد',true);});
+}
+function bkReject(o,reason){
+  db.collection('book_orders').doc(o.orderId).update({status:'rejected',rejectReason:reason||''}).then(function(){
+    if(o.code){db.collection('discount_codes').doc(o.code).update({used:firebase.firestore.FieldValue.increment(-1)}).catch(function(){});}
+    bkMail(o,'بخصوص طلبك '+o.orderId,['السلام عليكم '+(o.name||'')+'،','','نعتذر، لم نتمكن من اعتماد طلبك رقم '+o.orderId+'.',(reason?'السبب: '+reason:''),'','للاستفسار تواصل معنا عبر الموقع.','أحمد قريش']).catch(function(){});
+    toast('تم رفض الطلب');renderBookOrdersPage();bkBadge();
+  });
+}
+function bkShip(o,tracking){
+  var upd={shipped:true,trackingNo:tracking||'',shippedAt:Date.now()};
+  db.collection('book_orders').doc(o.orderId).update(upd).then(function(){
+    var n=Object.assign({},o,upd);
+    bkMail(o,'تم شحن كتابك — '+o.orderId,['السلام عليكم '+(o.name||'')+'،','','تم شحن كتاب «لا بأس يا صديقي» إلى عنوانك الوطني '+(o.address?o.address.short:'')+'.',(tracking?'رقم التتبع: '+tracking:''),'','أحمد قريش']).catch(function(){});
+    bkMaybeComplete(o.orderId,n);
+    toast('تم تسجيل الشحن وإشعار العميل ✓');setTimeout(renderBookOrdersPage,500);
+  });
+}
+function bkSendEbook(o){
+  db.collection('settings').doc('bookstore').get().then(function(d){
+    var link=d.exists?(d.data().ebookLink||''):'';
+    if(!link){toast('أضف رابط الكتاب الإلكتروني في تبويب الأسعار والإعدادات أولاً',true);return;}
+    var upd={ebookSent:true,ebookSentAt:Date.now()};
+    return bkMail(o,'كتابك الإلكتروني «من الخوف إلى المايك»',['السلام عليكم '+(o.name||'')+'،','','شكراً لطلبك. هذا رابط تحميل كتاب «من الخوف إلى المايك»:',link,'','أتمنى أن ينفعك، وأسعد بمعرفة رأيك.','أحمد قريش']).then(function(){
+      return db.collection('book_orders').doc(o.orderId).update(upd);
+    }).then(function(){
+      bkMaybeComplete(o.orderId,Object.assign({},o,upd));
+      toast('تم إرسال الكتاب الإلكتروني ✓');setTimeout(renderBookOrdersPage,500);
+    });
+  }).catch(function(){toast('تعذّر إرسال البريد',true);});
+}
+
+function bkDetail(o){
+  var box=document.createElement('div');
+  box.style.cssText='background:var(--dark3);border:1px solid var(--border);border-radius:6px;padding:1rem;font-size:.84rem;line-height:2;';
+  var rows=[['الكتب',bkItemsText(o)],['الإجمالي',(o.total||0)+' ريال (شحن '+(o.shipping||0)+' — خصم عرض '+(o.offerDiscount||0)+' — كود '+(o.code||'-')+' '+(o.codeDiscount||0)+')'],
+    ['الدفع',(o.payMethod||'-')+' — '+(o.payRef||'-')],['الجوال',o.phone||''],['البريد',o.email||'']];
+  if(o.address){var a=o.address;rows.push(['العنوان الوطني',a.short+' — '+a.city+(a.district?' — '+a.district:'')+(a.street?' — '+a.street:'')+(a.building?' — مبنى '+a.building:'')+(a.postal?' — '+a.postal:'')+(a.extra?' — '+a.extra:'')]);}
+  if(o.notes)rows.push(['ملاحظات',o.notes]);
+  if(o.trackingNo)rows.push(['رقم التتبع',o.trackingNo]);
+  if(o.rejectReason)rows.push(['سبب الرفض',o.rejectReason]);
+  rows.forEach(function(r){var p=document.createElement('div');var b=document.createElement('b');b.style.color='var(--gold)';b.textContent=r[0]+': ';p.appendChild(b);p.appendChild(document.createTextNode(r[1]));box.appendChild(p);});
+  if(o.receiptUrl){var l=document.createElement('a');l.href=o.receiptUrl;l.target='_blank';l.textContent='🧾 فتح صورة الإيصال';l.style.color='var(--gold)';box.appendChild(l);}
+  return box;
+}
+
+function bkRenderTable(items,containerId,mode){
+  var c=document.getElementById(containerId);if(!c)return;
+  if(!items.length){c.innerHTML='<p style="color:var(--text-muted);font-size:.85rem;padding:1rem;text-align:center;">لا توجد طلبات</p>';return;}
+  items.sort(function(a,b){return (b.timestamp||0)-(a.timestamp||0);});
+  var tbl=document.createElement('table');
+  tbl.innerHTML='<thead><tr><th>رقم الطلب</th><th>العميل</th><th>الكتب</th><th>الإجمالي</th><th>الدفع</th><th>إجراءات</th></tr></thead>';
+  var tb=document.createElement('tbody');
+  items.forEach(function(o){
+    var tr=document.createElement('tr');
+    tr.innerHTML=['<td><span style="font-family:monospace;font-size:.78rem;color:var(--gold);font-weight:700;">'+escHtml(o.orderId||'')+'</span><br><span style="font-size:.7rem;color:var(--text-muted);">'+escHtml(o.time||'')+'</span></td>',
+      '<td><strong>'+escHtml(o.name||'')+'</strong><br><span style="font-size:.75rem;color:var(--text-muted);">'+escHtml(o.phone||'')+'</span></td>',
+      '<td style="font-size:.8rem;">'+escHtml(bkItemsText(o))+'</td>',
+      '<td style="font-weight:700;color:var(--gold);">'+escHtml(String(o.total||0))+' ريال</td>',
+      '<td style="font-size:.78rem;">'+escHtml(o.payMethod||'-')+'<br>'+escHtml(o.payRef||'')+'</td>','<td></td>'].join('');
+    var td=tr.cells[5];
+    var det=document.createElement('tr');det.style.display='none';
+    var dtd=document.createElement('td');dtd.colSpan=6;dtd.appendChild(bkDetail(o));
+    det.appendChild(dtd);
+    function mk(txt,cls,fn){var b=document.createElement('button');b.className='btn '+cls+' btn-sm';b.style.margin='.15rem';b.textContent=txt;b.addEventListener('click',fn);td.appendChild(b);return b;}
+    mk('👁 عرض','btn-outline',function(){det.style.display=det.style.display==='none'?'table-row':'none';});
+    if(mode==='pending'){
+      mk('✅ تأكيد الدفع','btn-primary',function(){bkConfirm(o);});
+      mk('❌ رفض','btn-danger',function(){
+        var r=window.prompt('سبب الرفض (يُرسل للعميل):','لم نتمكن من التحقق من التحويل');
+        if(r!==null)bkReject(o,r);
+      });
+    }
+    if(mode==='confirmed'){
+      if(o.hasPaper&&!o.shipped){
+        var inp=document.createElement('input');inp.type='text';inp.placeholder='رقم التتبع (اختياري)';
+        inp.style.cssText='background:var(--dark3);border:1px solid var(--border);border-radius:4px;padding:.3rem .6rem;color:var(--text);font-size:.78rem;width:130px;margin:.15rem;';
+        td.appendChild(inp);
+        mk('🚚 تم الشحن','btn-primary',function(){bkShip(o,inp.value.trim());});
+      }
+      if(o.hasEbook&&!o.ebookSent){mk('📧 إرسال الكتاب الإلكتروني','btn-primary',function(){bkSendEbook(o);});}
+    }
+    tb.appendChild(tr);tb.appendChild(det);
+  });
+  tbl.appendChild(tb);c.innerHTML='';c.appendChild(tbl);
+}
+
+function renderBookOrdersPage(){
+  db.collection('book_orders').get().then(function(snap){
+    var g={pending:[],confirmed:[],completed:[],rejected:[]};
+    snap.forEach(function(d){var o=d.data();o.orderId=o.orderId||d.id;var s=o.status||'pending';(g[s]||g.pending).push(o);});
+    bkRenderTable(g.pending,'bk-t-pending','pending');
+    bkRenderTable(g.confirmed,'bk-t-confirmed','confirmed');
+    bkRenderTable(g.completed,'bk-t-completed','done');
+    bkRenderTable(g.rejected,'bk-t-rejected','done');
+    bkBadge();
+  }).catch(function(){toast('خطأ في تحميل الطلبات',true);});
+}
+function bkBadge(){
+  db.collection('book_orders').where('status','==','pending').get().then(function(s){
+    var b=document.getElementById('badge-book-orders');
+    if(b){b.textContent=s.size;b.style.display=s.size>0?'inline-flex':'none';}
+  }).catch(function(){});
+}
+window.renderBookOrdersPage=renderBookOrdersPage;
+window.bkTab=bkTab;
+(function(){
+  var prev=window.updateBadges;
+  if(typeof prev==='function'){window.updateBadges=function(){prev.apply(this,arguments);bkBadge();};}
+})();
+</script>
+
 
 <!-- QUOTE MODAL -->
 <div class="modal-overlay" id="quoteModal">
