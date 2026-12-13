@@ -160,8 +160,8 @@ async function loadSocials(){
     if(!snap.exists) return;
     var s = snap.data();
     var links = [];
-    var icons = {tw:'𝕏 تويتر',ig:'Instagram',yt:'YouTube',sn:'Snapchat',tiktok:'TikTok',linkedin:'LinkedIn'};
-    var names = {tw:'تويتر',ig:'انستقرام',yt:'يوتيوب',sn:'سناب شات',tiktok:'تيك توك',linkedin:'لينكدإن'};
+    var icons = {tw:'𝕏 تويتر',ig:'Instagram',yt:'YouTube',sn:'Snapchat',tiktok:'TikTok',li:'LinkedIn'};
+    var names = {tw:'تويتر',ig:'انستقرام',yt:'يوتيوب',sn:'سناب شات',tiktok:'تيك توك',li:'لينكدإن'};
     Object.keys(icons).forEach(function(key){
       if(s[key]){
         links.push('<a href="'+s[key]+'" target="_blank" class="social-dyn-link" style="display:flex;align-items:center;gap:.8rem;color:var(--text);text-decoration:none;font-size:.9rem;"><span style="width:36px;height:36px;background:rgba(201,168,76,.1);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.8rem;">'+icons[key].split(' ')[0]+'</span><span>'+names[key]+'</span></a>');
