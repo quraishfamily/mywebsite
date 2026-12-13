@@ -887,8 +887,13 @@ function saveSocials(){ _wcall("saveSocials", Array.prototype.slice.call(argumen
           <div class="form-grid">
             <div class="fg"><label>سعر «لا بأس يا صديقي» (ورقي) — ريال</label><input type="number" id="bs-b1Price" min="0"></div>
             <div class="fg"><label>سعر «من الخوف إلى المايك» (إلكتروني) — ريال</label><input type="number" id="bs-b2Price" min="0"></div>
-            <div class="fg"><label>رسوم الشحن للكتاب الورقي (0 = مجاني)</label><input type="number" id="bs-shipping" min="0"></div>
-            <div class="fg"><label>رابط الكتاب الإلكتروني (Drive / Dropbox)</label><input type="url" id="bs-ebookLink" placeholder="https://..." style="direction:ltr;"></div>
+            <div class="fg"><label>شحن القطيف وضواحيها (ريال)</label><input type="number" id="bs-shipQatif" min="0" placeholder="5"></div>
+            <div class="fg"><label>شحن الدمام والخبر (ريال)</label><input type="number" id="bs-shipDammam" min="0" placeholder="10"></div>
+            <div class="fg"><label>شحن باقي مدن المملكة (ريال)</label><input type="number" id="bs-shipOther" min="0" placeholder="25"></div>
+            <div class="fg"><label>رابط احتياطي للكتاب (يُستخدم فقط إذا لم يُضبط مفتاح الروابط المؤقتة)</label><input type="url" id="bs-ebookLink" placeholder="https://..." style="direction:ltr;"></div>
+            <div class="fg"><label>مفتاح الروابط المؤقتة (ADMIN_KEY) — يُحفظ في هذا المتصفح فقط</label><input type="password" id="bs-ebookKey" autocomplete="off" style="direction:ltr;" placeholder="نفس المفتاح السري في Cloudflare Worker"></div>
+            <div class="fg"><label>مدة صلاحية رابط الكتاب (ساعة)</label><input type="number" id="bs-ebookHours" min="1" max="720" placeholder="48"></div>
+            <div class="fg"><label>أقصى عدد مرات التنزيل للرابط</label><input type="number" id="bs-ebookMax" min="1" max="20" placeholder="3"></div>
             <div class="fg"><label><input type="checkbox" id="bs-b1On" checked> عرض «لا بأس يا صديقي» للبيع</label></div>
             <div class="fg"><label><input type="checkbox" id="bs-b2On" checked> عرض «من الخوف إلى المايك» للبيع</label></div>
           </div>
@@ -4499,7 +4504,7 @@ window._real_sendEventQuote = sendEventQuote;
 <script>
 /* ===== BOOK STORE (admin) — global functions, no modules ===== */
 var BK_SETTINGS = {};
-var BK_FIELDS = ['b1Price','b2Price','shipping','ebookLink','offerTitle','b1Offer','b2Offer','bundlePrice','offerEnd','stcBank','stcName','stcAcc','stcIban','barqBank','barqName','barqAcc','barqIban'];
+var BK_FIELDS = ['b1Price','b2Price','shipQatif','shipDammam','shipOther','ebookLink','ebookHours','ebookMax','offerTitle','b1Offer','b2Offer','bundlePrice','offerEnd','stcBank','stcName','stcAcc','stcIban','barqBank','barqName','barqAcc','barqIban'];
 var BK_CHECKS = ['b1On','b2On','offerOn'];
 
 function bkTab(t){
@@ -4517,6 +4522,7 @@ function bkLoadSettings(){
     BK_SETTINGS=d.exists?d.data():{};
     BK_FIELDS.forEach(function(k){var e=document.getElementById('bs-'+k);if(e)e.value=(BK_SETTINGS[k]===undefined||BK_SETTINGS[k]===null)?'':BK_SETTINGS[k];});
     BK_CHECKS.forEach(function(k){var e=document.getElementById('bs-'+k);if(e)e.checked=(k==='offerOn')?!!BK_SETTINGS[k]:BK_SETTINGS[k]!==false;});
+    try{var ke=document.getElementById('bs-ebookKey');if(ke)ke.value=localStorage.getItem('bk-ebook-key')||'';}catch(e){}
   }).catch(function(){toast('تعذّر تحميل الإعدادات',true);});
 }
 function bkSaveSettings(){
@@ -4524,10 +4530,11 @@ function bkSaveSettings(){
   BK_FIELDS.forEach(function(k){
     var e=document.getElementById('bs-'+k);if(!e)return;
     var v=e.value.trim();
-    var numeric=['b1Price','b2Price','shipping','b1Offer','b2Offer','bundlePrice'].indexOf(k)>-1;
+    var numeric=['b1Price','b2Price','shipQatif','shipDammam','shipOther','ebookHours','ebookMax','b1Offer','b2Offer','bundlePrice'].indexOf(k)>-1;
     s[k]=numeric?(v===''?0:parseFloat(v)||0):v;
   });
   BK_CHECKS.forEach(function(k){var e=document.getElementById('bs-'+k);s[k]=!!(e&&e.checked);});
+  try{var ke=document.getElementById('bs-ebookKey');if(ke)localStorage.setItem('bk-ebook-key',ke.value.trim());}catch(e){}
   db.collection('settings').doc('bookstore').set(s,{merge:true}).then(function(){BK_SETTINGS=s;toast('تم حفظ إعدادات المتجر ✓');}).catch(function(){toast('خطأ في الحفظ',true);});
 }
 
@@ -4620,17 +4627,34 @@ function bkShip(o,tracking){
   });
 }
 function bkSendEbook(o){
+  var cfg={};
   db.collection('settings').doc('bookstore').get().then(function(d){
-    var link=d.exists?(d.data().ebookLink||''):'';
-    if(!link){toast('أضف رابط الكتاب الإلكتروني في تبويب الأسعار والإعدادات أولاً',true);return;}
-    var upd={ebookSent:true,ebookSentAt:Date.now()};
-    return bkMail(o,'كتابك الإلكتروني «من الخوف إلى المايك»',['السلام عليكم '+(o.name||'')+'،','','شكراً لطلبك. هذا رابط تحميل كتاب «من الخوف إلى المايك»:',link,'','أتمنى أن ينفعك، وأسعد بمعرفة رأيك.','أحمد قريش']).then(function(){
-      return db.collection('book_orders').doc(o.orderId).update(upd);
-    }).then(function(){
+    cfg=d.exists?d.data():{};
+    var key='';try{key=localStorage.getItem('bk-ebook-key')||'';}catch(e){}
+    var hours=parseInt(cfg.ebookHours)||48,max=parseInt(cfg.ebookMax)||3;
+    if(key){
+      return fetch('https://quraishvoice.me/dl/create',{method:'POST',headers:{'Content-Type':'application/json','X-Admin-Key':key},body:JSON.stringify({orderId:o.orderId,hours:hours,max:max})})
+        .then(function(r){if(!r.ok)throw new Error('worker '+r.status);return r.json();})
+        .then(function(j){return {link:j.url,temp:true,hours:j.hours||hours,max:j.max||max};});
+    }
+    if(cfg.ebookLink){toast('تنبيه: لم يُضبط مفتاح الروابط المؤقتة، سيُرسل الرابط الاحتياطي العادي',true);return {link:cfg.ebookLink,temp:false};}
+    throw new Error('nolink');
+  }).then(function(L){
+    var lines=['السلام عليكم '+(o.name||'')+'،','','شكراً لطلبك. هذا رابط تحميل كتاب «من الخوف إلى المايك»:',L.link,''];
+    if(L.temp){lines.push('الرابط شخصي لهذا الطلب: صالح لمدة '+L.hours+' ساعة ويسمح بـ '+L.max+' مرات تنزيل فقط، فيُرجى حفظ الملف عند تنزيله وعدم مشاركة الرابط.','');}
+    lines.push('أتمنى أن ينفعك، وأسعد بمعرفة رأيك.','أحمد قريش');
+    return bkMail(o,'كتابك الإلكتروني «من الخوف إلى المايك»',lines);
+  }).then(function(){
+    var upd={ebookSent:true,ebookSentAt:Date.now(),ebookLinkCount:(o.ebookLinkCount||0)+1};
+    return db.collection('book_orders').doc(o.orderId).update(upd).then(function(){
       bkMaybeComplete(o.orderId,Object.assign({},o,upd));
-      toast('تم إرسال الكتاب الإلكتروني ✓');setTimeout(renderBookOrdersPage,500);
+      toast('تم إرسال رابط الكتاب الإلكتروني ✓');setTimeout(renderBookOrdersPage,500);
     });
-  }).catch(function(){toast('تعذّر إرسال البريد',true);});
+  }).catch(function(e){
+    if(e&&e.message==='nolink')toast('اضبط مفتاح الروابط المؤقتة أو الرابط الاحتياطي في تبويب الأسعار والإعدادات',true);
+    else if(e&&String(e.message).indexOf('worker 401')===0)toast('المفتاح غير صحيح — راجع مفتاح الروابط المؤقتة في الإعدادات',true);
+    else toast('تعذّر إنشاء الرابط أو إرسال البريد',true);
+  });
 }
 
 function bkDetail(o){
@@ -4638,7 +4662,7 @@ function bkDetail(o){
   box.style.cssText='background:var(--dark3);border:1px solid var(--border);border-radius:6px;padding:1rem;font-size:.84rem;line-height:2;';
   var rows=[['الكتب',bkItemsText(o)],['الإجمالي',(o.total||0)+' ريال (شحن '+(o.shipping||0)+' — خصم عرض '+(o.offerDiscount||0)+' — كود '+(o.code||'-')+' '+(o.codeDiscount||0)+')'],
     ['الدفع',(o.payMethod||'-')+' — '+(o.payRef||'-')],['الجوال',o.phone||''],['البريد',o.email||'']];
-  if(o.address){var a=o.address;rows.push(['العنوان الوطني',a.short+' — '+a.city+(a.district?' — '+a.district:'')+(a.street?' — '+a.street:'')+(a.building?' — مبنى '+a.building:'')+(a.postal?' — '+a.postal:'')+(a.extra?' — '+a.extra:'')]);}
+  if(o.address){var a=o.address;rows.push(['العنوان الوطني',(a.zone?a.zone+' — ':'')+a.short+' — '+a.city+(a.district?' — '+a.district:'')+(a.street?' — '+a.street:'')+(a.building?' — مبنى '+a.building:'')+(a.postal?' — '+a.postal:'')+(a.extra?' — '+a.extra:'')]);}
   if(o.notes)rows.push(['ملاحظات',o.notes]);
   if(o.trackingNo)rows.push(['رقم التتبع',o.trackingNo]);
   if(o.rejectReason)rows.push(['سبب الرفض',o.rejectReason]);
@@ -4683,6 +4707,7 @@ function bkRenderTable(items,containerId,mode){
       }
       if(o.hasEbook&&!o.ebookSent){mk('📧 إرسال الكتاب الإلكتروني','btn-primary',function(){bkSendEbook(o);});}
     }
+    if(mode==='done'&&o.hasEbook&&o.status==='completed'){mk('🔁 رابط كتاب جديد','btn-outline',function(){bkSendEbook(o);});}
     tb.appendChild(tr);tb.appendChild(det);
   });
   tbl.appendChild(tb);c.innerHTML='';c.appendChild(tbl);
