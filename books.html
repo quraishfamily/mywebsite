@@ -128,7 +128,8 @@ nav img{height:40px;width:auto;}
   <h2>3) العنوان الوطني للشحن (للكتاب الورقي)</h2>
   <div class="fg"><label>العنوان الوطني المختصر *</label><input id="a-short" type="text" maxlength="8" placeholder="مثال: RRRD2929" style="direction:ltr;text-transform:uppercase;text-align:right;"><span class="hint">4 أحرف إنجليزية + 4 أرقام — تجده في تطبيق «أبشر» أو موقع البريد السعودي (سبل).</span></div>
   <div class="f-row">
-    <div class="fg"><label>المدينة *</label><input id="a-city" type="text"></div>
+    <div class="fg"><label>منطقة الشحن *</label><select id="a-zone" onchange="renderSummary()" style="background:var(--dark3);border:1px solid var(--border);border-radius:4px;padding:.7rem 1rem;color:var(--text);font-family:'Tajawal',sans-serif;font-size:.9rem;"><option value="">اختر منطقة الشحن</option><option value="qatif">القطيف وضواحيها</option><option value="dammam">الدمام والخبر</option><option value="other">باقي مدن المملكة</option></select></div>
+    <div class="fg"><label>المدينة / القرية *</label><input id="a-city" type="text"></div>
     <div class="fg"><label>الحي</label><input id="a-district" type="text"></div>
   </div>
   <div class="f-row">
@@ -285,6 +286,14 @@ function changeQty(k,d,mx){
   renderSummary();
 }
 
+function zoneFee(){
+  var z=document.getElementById('a-zone');var v=z?z.value:'';
+  var def={qatif:5,dammam:10,other:25};
+  if(!v)return 0;
+  var k={qatif:'shipQatif',dammam:'shipDammam',other:'shipOther'}[v];
+  var n=S&&S[k];
+  return (n===undefined||n===null||n==='')?def[v]:num(n);
+}
 function calc(){
   var lines=[];var reg=0;var sub=0;
   var pairs=0;var bundle=offerActive()?num(S.bundlePrice):0;
@@ -310,7 +319,7 @@ function calc(){
     else codeDisc=Math.min(base,num(code.value));
     codeDisc=Math.round(codeDisc*100)/100;
   }
-  var ship=qty.b1>0?num(S&&S.shipping):0;
+  var ship=qty.b1>0?zoneFee():0;
   var total=Math.max(0,sub-codeDisc)+ship;
   return {lines:lines,reg:reg,sub:sub,offerDisc:offerDisc,codeDisc:codeDisc,ship:ship,total:Math.round(total*100)/100};
 }
@@ -417,8 +426,9 @@ function submitOrder(){
   if(qty.b1>0){
     var sh=$('a-short').value.trim().toUpperCase();
     if(!/^[A-Z]{4}[0-9]{4}$/.test(sh)){toast('العنوان الوطني المختصر: 4 أحرف إنجليزية ثم 4 أرقام');return;}
+    if(!$('a-zone').value){toast('اختر منطقة الشحن');return;}
     if(!$('a-city').value.trim()){toast('أدخل المدينة');return;}
-    address={short:sh,city:$('a-city').value.trim(),district:$('a-district').value.trim(),street:$('a-street').value.trim(),building:$('a-building').value.trim(),postal:$('a-postal').value.trim(),extra:$('a-extra').value.trim()};
+    address={zone:$('a-zone').options[$('a-zone').selectedIndex].text,short:sh,city:$('a-city').value.trim(),district:$('a-district').value.trim(),street:$('a-street').value.trim(),building:$('a-building').value.trim(),postal:$('a-postal').value.trim(),extra:$('a-extra').value.trim()};
   }
   var ref=$('f-ref').value.trim();
   if(c.total>0&&!ref){toast('أدخل اسم المحوِّل أو رقم العملية');return;}
@@ -449,7 +459,7 @@ function itemsText(o){
 }
 function notify(o){
   var addr='';
-  if(o.address){addr=['العنوان الوطني: '+o.address.short,'المدينة: '+o.address.city,'الحي: '+o.address.district,'الشارع: '+o.address.street,'المبنى: '+o.address.building,'الرمز البريدي: '+o.address.postal,'الرقم الإضافي: '+o.address.extra].join('\n');}
+  if(o.address){addr=['العنوان الوطني: '+o.address.short,'منطقة الشحن: '+o.address.zone,'المدينة: '+o.address.city,'الحي: '+o.address.district,'الشارع: '+o.address.street,'المبنى: '+o.address.building,'الرمز البريدي: '+o.address.postal,'الرقم الإضافي: '+o.address.extra].join('\n');}
   var adminMsg=['طلب كتب جديد: '+o.orderId,'','الكتب: '+itemsText(o),'الإجمالي: '+o.total+' ريال','الدفع: '+(o.payMethod||'-')+' — '+(o.payRef||'-'),'كود الخصم: '+(o.code||'-'),'','العميل: '+o.name,'الجوال: '+o.phone,'البريد: '+o.email,'',addr,'','الإيصال: '+(o.receiptUrl||'-'),'ملاحظات: '+(o.notes||'-')].join('\n');
   emailjs.send('service_6g3odwb','bozx1s3',{from_name:o.name,from_email:o.email,to_email:'quraishvoice@gmail.com',phone:o.phone,subject:'طلب كتب جديد '+o.orderId,message:adminMsg,course:'طلب كتب',notes:o.notes||'-',time:o.time},{publicKey:'QnIPBoSRBkpNWiNt4'}).catch(function(){});
   var custMsg=['السلام عليكم '+o.name+'،','','استلمنا طلبك رقم '+o.orderId+':',itemsText(o),'الإجمالي: '+o.total+' ريال','','سنراجع التحويل ونؤكد الطلب عبر هذا البريد، وبعدها '+(o.hasPaper?'يُشحن الكتاب الورقي إلى عنوانك الوطني':'')+(o.hasPaper&&o.hasEbook?' ويصلك ':'')+(o.hasEbook?'الكتاب الإلكتروني على بريدك':'')+'.','','شكراً لك — أحمد قريش'].join('\n');
