@@ -170,6 +170,7 @@ nav img{height:40px;width:auto;}
   <div class="fg"><label>ملاحظات (اختياري)</label><textarea id="f-notes"></textarea></div>
   <button class="btn btn-full" id="submit-btn" type="button" onclick="submitOrder()">إرسال الطلب</button>
   <p class="hint" style="text-align:center;margin-top:.7rem;">لن يُعتمد الطلب إلا بعد التحقق من التحويل وتأكيده من أحمد قريش.</p>
+  <p class="hint" style="text-align:center;margin-top:.4rem;">بإرسال الطلب سنضيف بريدك إلى قائمة النشرة البريدية، ويمكنك طلب إلغاء الاشتراك في أي وقت عبر <a href="contact.html" style="color:var(--gold);">صفحة التواصل</a>.</p>
 </div>
 </div>
 
@@ -446,12 +447,26 @@ function submitOrder(){
     };
     return db.collection('book_orders').doc(oid).set(order).then(function(){
       if(code){db.collection('discount_codes').doc(code.code).update({used:firebase.firestore.FieldValue.increment(1)}).catch(function(){});}
+      addToNewsletter(order.email);
       notify(order);
       showSuccess(order);
     });
   }).catch(function(){
     btn.disabled=false;btn.textContent='إرسال الطلب';toast('تعذّر إرسال الطلب، حاول مرة أخرى');
   });
+}
+
+function addToNewsletter(email){
+  email=(email||'').trim();
+  if(!email||email.indexOf('@')<1)return;
+  var lower=email.toLowerCase();
+  var checks=[db.collection('newsletter').where('email','==',lower).get()];
+  if(lower!==email)checks.push(db.collection('newsletter').where('email','==',email).get());
+  Promise.all(checks).then(function(results){
+    var exists=results.some(function(s){return !s.empty;});
+    if(exists)return;
+    return db.collection('newsletter').add({email:lower,time:new Date().toLocaleString('ar-SA'),timestamp:Date.now(),active:true,source:'book-order'});
+  }).catch(function(){});
 }
 
 function itemsText(o){
