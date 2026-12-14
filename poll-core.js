@@ -1,7 +1,7 @@
 // منطق التصويت المشترك بين صفحة الجوال وشاشة النتائج.
 // الجولة الأساسية = تاريخ اليوم بتوقيت الرياض (أو ما بعد ?s= مثل ?s=test).
 // زر «جولة جديدة» في شاشة النتائج يرفع رقم الجولة، فتتبعه الشاشة وكل الجوالات المفتوحة تلقائيًا.
-import { firebaseConfig, poll } from "./poll-config.js?v=4";
+import { firebaseConfig, poll } from "./poll-config.js?v=5";
 
 export { poll };
 export const KEYS = ["a", "b", "c", "d", "e", "f"].slice(0, Math.min(6, poll.options.length));
@@ -9,7 +9,7 @@ export const KEYS = ["a", "b", "c", "d", "e", "f"].slice(0, Math.min(6, poll.opt
 const params = new URLSearchParams(location.search);
 const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Riyadh" }).format(new Date());
 export const base = (params.get("s") || today).replace(/[^A-Za-z0-9_-]/g, "").slice(0, 50) || today;
-export const demo = params.has("demo") || !firebaseConfig.projectId;
+export const demo = params.has("demo");
 export const roundId = n => (n > 0 ? `${base}-${n}` : base);
 
 const zeros = () => Object.fromEntries(KEYS.map(k => [k, 0]));
@@ -43,6 +43,9 @@ function demoBackend() {
 
 // ---------- Firebase Firestore ----------
 async function firebaseBackend() {
+  if (!firebaseConfig.projectId) {
+    const e = new Error("poll-config.js فارغ"); e.code = "config-missing"; throw e;
+  }
   const V = "10.12.2";
   const { initializeApp } = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
   const fs = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
