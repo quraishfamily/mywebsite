@@ -133,6 +133,9 @@ section{padding:6rem 3rem;scroll-margin-top:100px;}
 .book-card{background:var(--dark2);border:1px solid var(--border);border-radius:4px;padding:2rem;display:flex;gap:1.5rem;align-items:flex-start;transition:border-color .3s;}
 .book-card:hover{border-color:var(--gold-dim);}
 .book-cover{width:80px;height:110px;background:linear-gradient(135deg,var(--dark3),var(--dark));border:1px solid var(--border);border-radius:3px;display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;font-size:2rem;}
+.book-cover.has-img{width:110px;height:auto;padding:0;overflow:hidden;background:none;border:none;box-shadow:0 6px 18px rgba(0,0,0,.35);border-radius:4px;}
+.book-cover.has-img img{width:100%;height:auto;display:block;}
+@media(max-width:520px){.book-cover.has-img{width:84px;}}
 .book-info h3{font-size:1rem;font-weight:700;margin-bottom:.5rem;color:var(--gold-light);}
 .book-info p{font-size:.82rem;color:var(--text-muted);line-height:1.7;}
 /* PODCAST */
@@ -938,7 +941,7 @@ nav{top:36px !important;}
     </div>
     <div class="books-grid reveal">
       <div class="book-card">
-        <div class="book-cover">📖</div>
+        <div class="book-cover has-img"><img src="book-la-bas.jpg" alt="غلاف كتاب لا بأس يا صديقي" loading="lazy" width="800" height="1200"></div>
         <div class="book-info">
           <h3>لا بأس يا صديقي</h3>
           <p>كتاب يأخذك في رحلة من التأمل والتحفيز، ليذكّرك أن الأزمات ممر لا مقر، وأن خلف كل ضيق فُسحةً للنفَس والأمل.</p>
@@ -946,7 +949,7 @@ nav{top:36px !important;}
         </div>
       </div>
       <div class="book-card">
-        <div class="book-cover">🎤</div>
+        <div class="book-cover has-img"><img src="book-min-alkhawf.jpg" alt="غلاف كتاب من الخوف إلى المايك" loading="lazy" width="800" height="1145"></div>
         <div class="book-info">
           <h3>من الخوف إلى المايك</h3>
           <p>دليلك العملي للتحرر من رهبة الجمهور وبناء ثقتك بصوتك، مستمَدًّا من تجربة حقيقية في الصوت والإلقاء.</p>
