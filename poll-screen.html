@@ -83,7 +83,7 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script type="module">
-import { poll, KEYS, session, demo, backend, tally, AR } from "./poll-core.js";
+import { poll, KEYS, session, demo, backend, tally, AR } from "./poll-core.js?v=3";
 const $ = id => document.getElementById(id);
 const opts = KEYS.map((_, i) => poll.options[i]);
 $("title").textContent = poll.title;
