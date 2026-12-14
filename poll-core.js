@@ -47,13 +47,12 @@ async function firebaseBackend() {
     },
     async vote(i) {
       const k = KEYS[i];
-      try {
-        await fs.updateDoc(ref, { [k]: fs.increment(1) });
-      } catch (e) {
-        if (e.code !== "not-found") throw e;
+      // أول صوت في الجولة ينشئ سجلها بأصفار، ثم يضيف الصوت
+      const snap = await fs.getDoc(ref);
+      if (!snap.exists()) {
         try { await fs.setDoc(ref, zeros()); } catch (_) { /* أنشأها جوال آخر قبلنا */ }
-        await fs.updateDoc(ref, { [k]: fs.increment(1) });
       }
+      await fs.updateDoc(ref, { [k]: fs.increment(1) });
     }
   };
 }
