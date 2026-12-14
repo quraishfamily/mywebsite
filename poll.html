@@ -129,7 +129,7 @@ $("opts").addEventListener("click", async e => {
     showDone();
   } catch (err) {
     b.classList.remove("sel");
-    $("err").textContent = "لم يُسجَّل صوتك. حاول مرة أخرى.";
+    $("err").textContent = "لم يُسجَّل صوتك. حاول مرة أخرى." + (err && err.code ? " (" + err.code + ")" : "");
   } finally { $("opts").removeAttribute("aria-busy"); }
 });
 </script>
