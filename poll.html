@@ -75,27 +75,26 @@ body.voted .done{display:block;animation:in .5s ease}
 </main>
 
 <script type="module">
-import { poll, KEYS, session, demo, backend, tally, AR } from "./poll-core.js?v=3";
+import { poll, KEYS, roundId, demo, backend, tally, AR } from "./poll-core.js?v=4";
 const $ = id => document.getElementById(id);
 const opts = KEYS.map((_, i) => poll.options[i]);
 $("title").textContent = poll.title;
 $("q").textContent = poll.question;
 $("demoTag").hidden = !demo;
 
-const VKEY = "poll-voted:" + session;
-let mine = null;
-try { const v = localStorage.getItem(VKEY); if (v !== null && opts[+v] !== undefined) mine = +v; } catch (e) {}
-
 // الخيارات
-$("opts").innerHTML = opts.map((o, i) => `<button class="opt" data-i="${i}"><span class="dot"></span><span></span></button>`).join("");
-[...$("opts").children].forEach((b, i) => { b.lastChild.textContent = opts[i]; });
+$("opts").innerHTML = opts.map(() => `<button class="opt"><span class="dot"></span><span></span></button>`).join("");
+const btns = [...$("opts").children];
+btns.forEach((b, i) => { b.dataset.i = i; b.lastChild.textContent = opts[i]; });
 
 // النتائج بعد التصويت
 $("res").innerHTML = opts.map(() => `<div class="row"><div class="top"><span></span><span></span></div><div class="bar"><i></i></div></div>`).join("");
 const rows = [...$("res").children];
 rows.forEach((r, i) => { r.querySelector(".top span").textContent = opts[i]; });
 
-let last = null;
+let round = null, mine = null, last = null, unsub = null;
+const votedKey = () => "poll-voted:" + round;
+
 function render(data) {
   last = data;
   const { counts, total, max } = tally(data);
@@ -108,25 +107,38 @@ function render(data) {
   });
   $("total").textContent = total ? `عدد المشاركين حتى الآن: ${AR(total)}` : "";
 }
-function showDone() {
-  document.body.classList.add("voted");
-  $("mine").textContent = opts[mine];
+function showState() {
+  const voted = mine !== null;
+  document.body.classList.toggle("voted", voted);
+  btns.forEach(b => b.classList.remove("sel"));
+  if (voted) $("mine").textContent = opts[mine];
   if (last) render(last);
 }
-if (mine !== null) showDone();
 
 const be = await backend.catch(e => { $("err").textContent = "تعذّر الاتصال. تأكد من الإنترنت ثم أعد تحميل الصفحة."; throw e; });
-be.subscribe(render, () => { $("err").textContent = "تعذّر قراءة النتائج الآن."; });
+const readErr = () => { $("err").textContent = "تعذّر قراءة النتائج الآن."; };
+
+// تتبّع الجولة الحالية: إذا بدأ المدرب جولة جديدة يعود السؤال تلقائيًا
+be.watchRound(n => {
+  const r = roundId(n);
+  if (r === round) return;
+  round = r; mine = null; last = null; $("err").textContent = "";
+  try { const v = localStorage.getItem(votedKey()); if (v !== null && opts[+v] !== undefined) mine = +v; } catch (e) {}
+  if (unsub) unsub();
+  unsub = be.subscribe(round, render, readErr);
+  showState();
+}, readErr);
 
 $("opts").addEventListener("click", async e => {
-  const b = e.target.closest(".opt"); if (!b || mine !== null) return;
-  const i = +b.dataset.i;
+  const b = e.target.closest(".opt"); if (!b || mine !== null || !round) return;
+  const i = +b.dataset.i, r = round;
   b.classList.add("sel"); $("opts").setAttribute("aria-busy", "true"); $("err").textContent = "";
   try {
-    await be.vote(i);
+    await be.vote(r, i);
+    if (r !== round) return;
     mine = i;
-    try { localStorage.setItem(VKEY, String(i)); } catch (e) {}
-    showDone();
+    try { localStorage.setItem(votedKey(), String(i)); } catch (e) {}
+    showState();
   } catch (err) {
     b.classList.remove("sel");
     $("err").textContent = "لم يُسجَّل صوتك. حاول مرة أخرى." + (err && err.code ? " (" + err.code + ")" : "");
