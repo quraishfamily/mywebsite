@@ -23,6 +23,8 @@ header{display:flex;align-items:center;justify-content:space-between;gap:16px;fl
 .ctl{display:flex;gap:8px}
 .ctl button{height:42px;border-radius:999px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font:inherit;font-size:15px;font-weight:700;padding:0 16px;cursor:pointer}
 .ctl button:hover{border-color:var(--gold)}
+.ctl button.arm{background:var(--live);border-color:var(--live);color:#fff}
+.ctl button:disabled{opacity:.6;cursor:default}
 
 .main{display:grid;grid-template-columns:minmax(0,1fr) clamp(220px,24vw,330px);gap:clamp(24px,4vw,70px);align-items:center}
 h1{font-size:clamp(30px,3.6vw,58px);font-weight:900;line-height:1.2;margin:0 0 clamp(18px,4vh,40px);text-wrap:balance}
@@ -60,7 +62,7 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:
   <header>
     <div class="brand" id="title"></div>
     <div class="live off" id="live"><i></i><span id="liveTxt">جارٍ الاتصال…</span></div>
-    <div class="ctl"><button id="fs" type="button">ملء الشاشة</button></div>
+    <div class="ctl"><button id="reset" type="button">جولة جديدة</button><button id="fs" type="button">ملء الشاشة</button></div>
   </header>
 
   <div class="main">
@@ -83,16 +85,16 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script type="module">
-import { poll, KEYS, session, demo, backend, tally, AR } from "./poll-core.js?v=3";
+import { poll, KEYS, base, roundId, demo, backend, tally, AR } from "./poll-core.js?v=4";
 const $ = id => document.getElementById(id);
 const opts = KEYS.map((_, i) => poll.options[i]);
 $("title").textContent = poll.title;
 $("q").textContent = poll.question;
 
-// رابط التصويت ورمز QR (بنفس الجولة إن كانت محددة يدويًا)
+// رابط التصويت ورمز QR (بنفس الجولة الأساسية إن كانت محددة يدويًا)
 const url = new URL(poll.pollUrl, location.href);
 const sp = new URLSearchParams(location.search);
-if (sp.get("s")) url.searchParams.set("s", session);
+if (sp.get("s")) url.searchParams.set("s", base);
 if (demo && sp.has("demo")) url.searchParams.set("demo", "");
 const href = url.href.replace(/=$/, "").replace(/=&/g, "&");
 $("url").textContent = href.replace(/^https?:\/\//, "");
@@ -100,8 +102,6 @@ try {
   const q = qrcode(0, "M"); q.addData(href); q.make();
   $("qr").innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
 } catch (e) { $("qr").hidden = true; }
-
-$("sess").textContent = (demo ? "وضع التجربة · " : "") + "الجولة: " + session;
 
 // الأعمدة
 $("bars").innerHTML = opts.map(() => `<div class="b"><div class="lbl"><span></span><span class="num"><span class="pct">٠٪</span><span class="cnt"></span></span></div><div class="track"><div class="fill"></div></div></div>`).join("");
@@ -116,8 +116,7 @@ function render(data) {
     b.querySelector(".pct").textContent = AR(pct) + "٪";
     const c = counts[i];
     b.querySelector(".cnt").textContent = !c ? "" : c === 1 ? "صوت واحد" : c === 2 ? "صوتان" : AR(c) + (c <= 10 ? " أصوات" : " صوتًا");
-    const fill = b.querySelector(".fill");
-    fill.style.width = pct + "%";
+    b.querySelector(".fill").style.width = pct + "%";
     b.classList.toggle("lead", total > 0 && counts[i] === max);
     if (prev && counts[i] > prev[i]) {
       b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump");
@@ -131,19 +130,38 @@ function render(data) {
 }
 render({});
 
+const offline = msg => {
+  $("live").classList.add("off"); $("liveTxt").textContent = "غير متصل"; $("err").textContent = msg;
+};
+let be = null, round = null, unsub = null;
 try {
-  const be = await backend;
-  be.subscribe(d => {
-    $("live").classList.remove("off"); $("liveTxt").textContent = "مباشر"; $("err").textContent = "";
-    render(d);
-  }, () => {
-    $("live").classList.add("off"); $("liveTxt").textContent = "غير متصل";
-    $("err").textContent = "تعذّر قراءة النتائج. تحقق من إعدادات Firebase وقواعده.";
-  });
+  be = await backend;
+  be.watchRound(n => {
+    const r = roundId(n);
+    if (r === round) return;
+    round = r; prev = null;
+    $("sess").textContent = (demo ? "وضع التجربة · " : "") + "الجولة: " + base + (n > 0 ? " · رقم " + AR(n + 1) : "");
+    if (unsub) unsub();
+    unsub = be.subscribe(round, d => {
+      $("live").classList.remove("off"); $("liveTxt").textContent = "مباشر"; $("err").textContent = "";
+      render(d);
+    }, () => offline("تعذّر قراءة النتائج. تحقق من إعدادات Firebase وقواعده."));
+  }, () => offline("تعذّر قراءة الجولة الحالية. تحقق من قواعد Firebase."));
 } catch (e) {
-  $("liveTxt").textContent = "غير متصل";
-  $("err").textContent = "تعذّر تحميل Firebase. تحقق من الإنترنت.";
+  offline("تعذّر تحميل Firebase. تحقق من الإنترنت.");
 }
+
+// جولة جديدة: ضغطة للتجهيز وضغطة للتأكيد خلال ٤ ثوانٍ
+const rb = $("reset"); let armT = null;
+const disarm = () => { clearTimeout(armT); armT = null; rb.classList.remove("arm"); rb.textContent = "جولة جديدة"; };
+rb.onclick = async () => {
+  if (!be) return;
+  if (!armT) { rb.classList.add("arm"); rb.textContent = "اضغط مرة أخرى للتصفير"; armT = setTimeout(disarm, 4000); return; }
+  disarm(); rb.disabled = true; rb.textContent = "جارٍ البدء…";
+  try { await be.nextRound(); $("err").textContent = ""; }
+  catch (e) { $("err").textContent = "تعذّر بدء جولة جديدة" + (e && e.code ? " (" + e.code + ")" : "") + ". هل حدّثت قواعد Firebase؟"; }
+  finally { rb.disabled = false; rb.textContent = "جولة جديدة"; }
+};
 
 $("fs").onclick = () => {
   try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch (e) {}
