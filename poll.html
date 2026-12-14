@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0C1A36">
+<title>سؤال الورشة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0C1A36;--bg2:#14284F;--ink:#F2EEE3;--muted:#A3AFC7;--gold:#D9AE4E;--gold2:#F1D58C;--line:rgba(242,238,227,.14)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(ellipse 90% 45% at 50% -5%,rgba(241,213,140,.16),transparent 70%),var(--bg);color:var(--ink);
+  font:17px/1.6 "Tajawal","Segoe UI",Tahoma,sans-serif;-webkit-font-smoothing:antialiased;
+  padding:calc(22px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom));min-height:100dvh;display:flex}
+main{width:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:10px;color:var(--gold);font-weight:700;font-size:15px}
+.brand svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+h1{font-size:clamp(28px,8vw,38px);line-height:1.25;font-weight:900;margin:22px 0 8px;text-wrap:balance}
+.hint{color:var(--muted);margin:0 0 22px}
+.opts{display:grid;gap:12px}
+.opt{position:relative;display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:14px 18px;border-radius:18px;border:1.5px solid var(--line);
+  background:var(--bg2);color:var(--ink);font:inherit;font-size:20px;font-weight:700;text-align:right;cursor:pointer;overflow:hidden;
+  transition:border-color .2s,transform .15s,background .2s}
+.opt:active{transform:scale(.98)}
+.opt:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
+.opt .dot{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--gold);display:grid;place-items:center}
+.opt.sel{border-color:var(--gold);background:linear-gradient(90deg,rgba(217,174,78,.08),rgba(217,174,78,.22))}
+.opt.sel .dot::after{content:"";width:12px;height:12px;border-radius:50%;background:var(--gold)}
+.opts[aria-busy=true] .opt{pointer-events:none;opacity:.7}
+.err{color:#EB7A45;min-height:1.6em;margin-top:12px;font-weight:700}
+/* بعد التصويت */
+.done{display:none}
+body.voted .ask{display:none}
+body.voted .done{display:block;animation:in .5s ease}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+.tick{width:74px;height:74px;border-radius:50%;background:var(--gold);display:grid;place-items:center;margin:26px 0 14px}
+.tick svg{width:38px;stroke:#0C1A36;stroke-width:4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.done h1{margin-top:0}
+.mine{color:var(--gold2);font-weight:800}
+.res{display:grid;gap:12px;margin-top:22px}
+.row{display:grid;gap:6px}
+.row .top{display:flex;justify-content:space-between;gap:10px;font-weight:700}
+.row .top span:last-child{color:var(--muted);font-variant-numeric:tabular-nums}
+.bar{height:12px;border-radius:12px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:12px;background:rgba(217,174,78,.55);transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.row.lead .bar i{background:var(--gold)}
+.row.me .top span:first-child::after{content:" · اختيارك";color:var(--gold);font-weight:500;font-size:14px}
+.foot{margin-top:auto;padding-top:28px;color:var(--muted);font-size:14px;text-align:center}
+.demo{display:inline-block;border:1px dashed var(--muted);border-radius:8px;padding:2px 10px;margin-top:6px;font-size:13px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg><span id="title"></span></div>
+
+  <section class="ask">
+    <h1 id="q"></h1>
+    <p class="hint">اختر إجابة واحدة، وستظهر النتيجة على الشاشة مباشرة.</p>
+    <div class="opts" id="opts" role="group" aria-labelledby="q"></div>
+    <p class="err" id="err" role="alert"></p>
+  </section>
+
+  <section class="done" aria-live="polite">
+    <div class="tick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <h1>شكرًا، وصل صوتك</h1>
+    <p class="hint">اخترت: <span class="mine" id="mine"></span>. تابع النتيجة على الشاشة.</p>
+    <div class="res" id="res"></div>
+  </section>
+
+  <p class="foot"><span id="total"></span><br><span class="demo" id="demoTag" hidden>وضع التجربة</span></p>
+</main>
+
+<script type="module">
+import { poll, KEYS, session, demo, backend, tally, AR } from "./poll-core.js";
+const $ = id => document.getElementById(id);
+const opts = KEYS.map((_, i) => poll.options[i]);
+$("title").textContent = poll.title;
+$("q").textContent = poll.question;
+$("demoTag").hidden = !demo;
+
+const VKEY = "poll-voted:" + session;
+let mine = null;
+try { const v = localStorage.getItem(VKEY); if (v !== null && opts[+v] !== undefined) mine = +v; } catch (e) {}
+
+// الخيارات
+$("opts").innerHTML = opts.map((o, i) => `<button class="opt" data-i="${i}"><span class="dot"></span><span></span></button>`).join("");
+[...$("opts").children].forEach((b, i) => { b.lastChild.textContent = opts[i]; });
+
+// النتائج بعد التصويت
+$("res").innerHTML = opts.map(() => `<div class="row"><div class="top"><span></span><span></span></div><div class="bar"><i></i></div></div>`).join("");
+const rows = [...$("res").children];
+rows.forEach((r, i) => { r.querySelector(".top span").textContent = opts[i]; });
+
+let last = null;
+function render(data) {
+  last = data;
+  const { counts, total, max } = tally(data);
+  rows.forEach((r, i) => {
+    const pct = total ? Math.round(counts[i] / total * 100) : 0;
+    r.querySelector(".top span:last-child").textContent = AR(pct) + "٪";
+    r.querySelector("i").style.width = pct + "%";
+    r.classList.toggle("lead", total > 0 && counts[i] === max);
+    r.classList.toggle("me", i === mine);
+  });
+  $("total").textContent = total ? `عدد المشاركين حتى الآن: ${AR(total)}` : "";
+}
+function showDone() {
+  document.body.classList.add("voted");
+  $("mine").textContent = opts[mine];
+  if (last) render(last);
+}
+if (mine !== null) showDone();
+
+const be = await backend.catch(e => { $("err").textContent = "تعذّر الاتصال. تأكد من الإنترنت ثم أعد تحميل الصفحة."; throw e; });
+be.subscribe(render, () => { $("err").textContent = "تعذّر قراءة النتائج الآن."; });
+
+$("opts").addEventListener("click", async e => {
+  const b = e.target.closest(".opt"); if (!b || mine !== null) return;
+  const i = +b.dataset.i;
+  b.classList.add("sel"); $("opts").setAttribute("aria-busy", "true"); $("err").textContent = "";
+  try {
+    await be.vote(i);
+    mine = i;
+    try { localStorage.setItem(VKEY, String(i)); } catch (e) {}
+    showDone();
+  } catch (err) {
+    b.classList.remove("sel");
+    $("err").textContent = "لم يُسجَّل صوتك. حاول مرة أخرى.";
+  } finally { $("opts").removeAttribute("aria-busy"); }
+});
+</script>
+</body>
+</html>
