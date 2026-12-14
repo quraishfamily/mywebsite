@@ -75,7 +75,7 @@ body.voted .done{display:block;animation:in .5s ease}
 </main>
 
 <script type="module">
-import { poll, KEYS, roundId, demo, backend, tally, AR } from "./poll-core.js?v=4";
+import { poll, KEYS, roundId, demo, backend, tally, AR } from "./poll-core.js?v=5";
 const $ = id => document.getElementById(id);
 const opts = KEYS.map((_, i) => poll.options[i]);
 $("title").textContent = poll.title;
@@ -115,7 +115,12 @@ function showState() {
   if (last) render(last);
 }
 
-const be = await backend.catch(e => { $("err").textContent = "تعذّر الاتصال. تأكد من الإنترنت ثم أعد تحميل الصفحة."; throw e; });
+const be = await backend.catch(e => {
+  $("err").textContent = e && e.code === "config-missing"
+    ? "التصويت غير مهيأ بعد. أخبر المدرب."
+    : "تعذّر الاتصال. تأكد من الإنترنت ثم أعد تحميل الصفحة.";
+  throw e;
+});
 const readErr = () => { $("err").textContent = "تعذّر قراءة النتائج الآن."; };
 
 // تتبّع الجولة الحالية: إذا بدأ المدرب جولة جديدة يعود السؤال تلقائيًا
