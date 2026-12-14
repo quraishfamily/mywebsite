@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نتائج التصويت المباشرة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0C1A36;--bg2:#112347;--ink:#F2EEE3;--muted:#A3AFC7;--gold:#D9AE4E;--gold2:#F1D58C;--line:rgba(242,238,227,.13);--live:#EB7A45}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:radial-gradient(ellipse 60% 55% at 50% -10%,rgba(241,213,140,.15),transparent 70%),var(--bg);color:var(--ink);
+  font:18px/1.5 "Tajawal","Segoe UI",Tahoma,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.wrap{min-height:100%;display:grid;grid-template-rows:auto 1fr auto;padding:clamp(18px,3.5vh,40px) clamp(20px,5vw,80px);gap:clamp(14px,3vh,30px)}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{color:var(--gold);font-weight:700;font-size:clamp(16px,1.4vw,20px)}
+.live{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--live);font-size:clamp(15px,1.3vw,19px)}
+.live i{width:12px;height:12px;border-radius:50%;background:var(--live);box-shadow:0 0 0 0 rgba(235,122,69,.6);animation:ping 1.8s infinite}
+.live.off{color:var(--muted)}.live.off i{background:var(--muted);animation:none}
+@keyframes ping{70%{box-shadow:0 0 0 12px rgba(235,122,69,0)}100%{box-shadow:0 0 0 0 rgba(235,122,69,0)}}
+.ctl{display:flex;gap:8px}
+.ctl button{height:42px;border-radius:999px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font:inherit;font-size:15px;font-weight:700;padding:0 16px;cursor:pointer}
+.ctl button:hover{border-color:var(--gold)}
+
+.main{display:grid;grid-template-columns:minmax(0,1fr) clamp(220px,24vw,330px);gap:clamp(24px,4vw,70px);align-items:center}
+h1{font-size:clamp(30px,3.6vw,58px);font-weight:900;line-height:1.2;margin:0 0 clamp(18px,4vh,40px);text-wrap:balance}
+.bars{display:grid;gap:clamp(12px,2.4vh,22px)}
+.b{display:grid;gap:8px}
+.b .lbl{display:flex;justify-content:space-between;align-items:baseline;gap:14px;font-size:clamp(20px,2vw,30px);font-weight:800}
+.b .num{display:flex;align-items:baseline;gap:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.b .pct{color:var(--ink)}
+.b .cnt{font-size:.62em;color:var(--muted);font-weight:500}
+.track{position:relative;height:clamp(20px,3.4vh,34px);border-radius:999px;background:var(--line);overflow:hidden}
+.fill{position:absolute;inset:0 0 0 auto;width:0;border-radius:999px;background:rgba(217,174,78,.5);transition:width 1s cubic-bezier(.2,.8,.2,1),background .5s}
+.b.lead .fill{background:linear-gradient(270deg,var(--gold2),var(--gold))}
+.b.lead .pct{color:var(--gold2)}
+.b.bump .track{animation:bump .6s ease}
+@keyframes bump{40%{box-shadow:0 0 0 4px rgba(241,213,140,.35)}}
+.plus{position:absolute;inset-inline-start:calc(var(--w) + 10px);top:50%;transform:translateY(-50%);color:var(--gold2);font-weight:900;font-size:.8em;animation:up 1.2s ease forwards;pointer-events:none}
+@keyframes up{to{opacity:0;transform:translateY(-140%)}}
+
+.side{display:grid;justify-items:center;gap:14px;text-align:center}
+.qr{width:100%;background:#fff;border-radius:22px;padding:clamp(10px,1.2vw,16px);box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.qr svg{display:block;width:100%;height:auto}
+.scan{font-size:clamp(20px,1.9vw,28px);font-weight:800}
+.url{color:var(--muted);font-size:clamp(13px,1vw,16px);direction:ltr;word-break:break-all}
+.total{display:flex;align-items:baseline;gap:10px;justify-content:center;margin-top:6px}
+.total b{font-size:clamp(46px,5vw,80px);font-weight:900;line-height:1;color:var(--gold);font-variant-numeric:tabular-nums}
+.total span{color:var(--muted);font-size:clamp(16px,1.4vw,20px)}
+footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+.err{color:var(--live);font-weight:700}
+@media (max-width:820px){.main{grid-template-columns:1fr}.side{order:-1;grid-template-columns:120px 1fr;justify-items:start;text-align:right;align-items:center}.qr{border-radius:14px}.total{justify-content:flex-start}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand" id="title"></div>
+    <div class="live off" id="live"><i></i><span id="liveTxt">جارٍ الاتصال…</span></div>
+    <div class="ctl"><button id="fs" type="button">ملء الشاشة</button></div>
+  </header>
+
+  <div class="main">
+    <section>
+      <h1 id="q"></h1>
+      <div class="bars" id="bars"></div>
+    </section>
+    <aside class="side">
+      <div class="qr" id="qr"></div>
+      <div>
+        <div class="scan">امسح الرمز وصوّت</div>
+        <div class="url" id="url"></div>
+        <div class="total"><b id="total">٠</b><span>مشارك</span></div>
+      </div>
+    </aside>
+  </div>
+
+  <footer><span id="sess"></span><span class="err" id="err" role="alert"></span></footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script type="module">
+import { poll, KEYS, session, demo, backend, tally, AR } from "./poll-core.js";
+const $ = id => document.getElementById(id);
+const opts = KEYS.map((_, i) => poll.options[i]);
+$("title").textContent = poll.title;
+$("q").textContent = poll.question;
+
+// رابط التصويت ورمز QR (بنفس الجولة إن كانت محددة يدويًا)
+const url = new URL(poll.pollUrl, location.href);
+const sp = new URLSearchParams(location.search);
+if (sp.get("s")) url.searchParams.set("s", session);
+if (demo && sp.has("demo")) url.searchParams.set("demo", "");
+const href = url.href.replace(/=$/, "").replace(/=&/g, "&");
+$("url").textContent = href.replace(/^https?:\/\//, "");
+try {
+  const q = qrcode(0, "M"); q.addData(href); q.make();
+  $("qr").innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+} catch (e) { $("qr").hidden = true; }
+
+$("sess").textContent = (demo ? "وضع التجربة · " : "") + "الجولة: " + session;
+
+// الأعمدة
+$("bars").innerHTML = opts.map(() => `<div class="b"><div class="lbl"><span></span><span class="num"><span class="pct">٠٪</span><span class="cnt"></span></span></div><div class="track"><div class="fill"></div></div></div>`).join("");
+const bars = [...$("bars").children];
+bars.forEach((b, i) => { b.querySelector(".lbl span").textContent = opts[i]; });
+
+let prev = null;
+function render(data) {
+  const { counts, total, max } = tally(data);
+  bars.forEach((b, i) => {
+    const pct = total ? Math.round(counts[i] / total * 100) : 0;
+    b.querySelector(".pct").textContent = AR(pct) + "٪";
+    const c = counts[i];
+    b.querySelector(".cnt").textContent = !c ? "" : c === 1 ? "صوت واحد" : c === 2 ? "صوتان" : AR(c) + (c <= 10 ? " أصوات" : " صوتًا");
+    const fill = b.querySelector(".fill");
+    fill.style.width = pct + "%";
+    b.classList.toggle("lead", total > 0 && counts[i] === max);
+    if (prev && counts[i] > prev[i]) {
+      b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump");
+      const p = document.createElement("span");
+      p.className = "plus"; p.textContent = "+" + AR(counts[i] - prev[i]); p.style.setProperty("--w", pct + "%");
+      b.querySelector(".track").appendChild(p); setTimeout(() => p.remove(), 1300);
+    }
+  });
+  $("total").textContent = AR(total);
+  prev = counts;
+}
+render({});
+
+try {
+  const be = await backend;
+  be.subscribe(d => {
+    $("live").classList.remove("off"); $("liveTxt").textContent = "مباشر"; $("err").textContent = "";
+    render(d);
+  }, () => {
+    $("live").classList.add("off"); $("liveTxt").textContent = "غير متصل";
+    $("err").textContent = "تعذّر قراءة النتائج. تحقق من إعدادات Firebase وقواعده.";
+  });
+} catch (e) {
+  $("liveTxt").textContent = "غير متصل";
+  $("err").textContent = "تعذّر تحميل Firebase. تحقق من الإنترنت.";
+}
+
+$("fs").onclick = () => {
+  try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch (e) {}
+};
+if (!document.fullscreenEnabled) $("fs").hidden = true;
+</script>
+</body>
+</html>
