@@ -85,7 +85,7 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script type="module">
-import { poll, KEYS, base, roundId, demo, backend, tally, AR } from "./poll-core.js?v=4";
+import { poll, KEYS, base, roundId, demo, backend, tally, AR } from "./poll-core.js?v=5";
 const $ = id => document.getElementById(id);
 const opts = KEYS.map((_, i) => poll.options[i]);
 $("title").textContent = poll.title;
@@ -148,7 +148,9 @@ try {
     }, () => offline("تعذّر قراءة النتائج. تحقق من إعدادات Firebase وقواعده."));
   }, () => offline("تعذّر قراءة الجولة الحالية. تحقق من قواعد Firebase."));
 } catch (e) {
-  offline("تعذّر تحميل Firebase. تحقق من الإنترنت.");
+  offline(e && e.code === "config-missing"
+    ? "ملف poll-config.js على الموقع فارغ: ارفع النسخة التي فيها إعدادات Firebase."
+    : "تعذّر تحميل Firebase. تحقق من الإنترنت.");
 }
 
 // جولة جديدة: ضغطة للتجهيز وضغطة للتأكيد خلال ٤ ثوانٍ
