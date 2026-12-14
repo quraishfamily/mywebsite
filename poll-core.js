@@ -1,6 +1,6 @@
 // منطق التصويت المشترك بين صفحة الجوال وشاشة النتائج.
 // كل يوم جولة جديدة تلقائيًا (حسب توقيت الرياض)، ويمكن تحديد جولة يدويًا بـ ?s=test
-import { firebaseConfig, poll } from "./poll-config.js";
+import { firebaseConfig, poll } from "./poll-config.js?v=3";
 
 export { poll };
 export const KEYS = ["a", "b", "c", "d", "e", "f"].slice(0, Math.min(6, poll.options.length));
