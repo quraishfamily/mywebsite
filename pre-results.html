@@ -68,7 +68,7 @@ td.n{font-family:"Readex Pro",sans-serif;white-space:nowrap}
 </div></header>
 <main class="wrap" id="main"><p class="note">جارٍ التحميل…</p></main>
 <script>
-const ENDPOINT="https://script.google.com/macros/s/AKfycbwfGmYvjzPeSfuEWP34xlu36Q81_cpl_8Yv-dxFzzTElzC9DtdC02BCysoODYtb0pD0/exec";
+const ENDPOINT="https://script.google.com/macros/s/AKfycbxe2eOyqq42ydE5m10GGiHX79JCemLs3c12NlCYyMUMqlE9CbopMefWQ6RjWaPoLbsGCg/exec";
 {
 const SK=[['ar','كتابة محتوى عربي احترافي'],['en','كتابة محتوى إنجليزي احترافي'],['adapt','تكييف الرسالة لكل منصة'],['script','كتابة سكربت فيديو قصير'],['video','التصوير والمونتاج بالجوال'],['design','التصميم'],['ai','الذكاء الاصطناعي في الكتابة'],['analytics','قراءة إحصاءات المنصات'],['decide','تحويل الإحصاءات إلى قرارات'],['plan','التخطيط والتقويم التحريري'],['coord','التنسيق مع جهات الجامعة']];
 const SESS={ar:'أساسيات كتابة المحتوى (اليوم ٢)',en:'أساسيات كتابة المحتوى (اليوم ٢)',adapt:'منصة لكل هدف (اليوم ١)',script:'أساسيات كتابة المحتوى (اليوم ٢)',video:'الإنتاج المرئي (اليوم ٢)',design:'الإنتاج المرئي (اليوم ٢)',ai:'الكتابة بالذكاء الاصطناعي (اليوم ٢)',analytics:'قراءة نتائج المحتوى (اليوم ٣)',decide:'من الأرقام إلى القرار (اليوم ٣)',plan:'مرحلة المشروع ٣ (اليوم ٣)',coord:'العمل المؤسسي المنظم (اليوم ١)'};
@@ -149,7 +149,7 @@ function insights(ss){
 }
 function draw(){
   $('tools').hidden=false;const n=rows.length;
-  if(!n){$('main').innerHTML='<div class="card"><h2>لا توجد ردود بعد</h2><p class="note">تظهر الردود هنا فور إرسالها. ردود الاختبار باسم «اختبار» لا تُحسب.</p></div>';return}
+  if(!n){$('main').innerHTML='<div class="card"><h2>لا توجد ردود بعد</h2><p class="note">تظهر الردود هنا فور إرسالها. ردود الاختبار باسم «اختبار» لا تُحسب.</p></div>'+importCard();bindImport();return}
   const ss=skillStats(),avgAll=rows.reduce((a,r)=>a+r._avg,0)/n,kAll=rows.reduce((a,r)=>a+r._kn,0)/n;
   const last=rows[0]._t?new Date(rows[0]._t).toLocaleString('ar-SA',{dateStyle:'medium',timeStyle:'short'}):'—';
   const g=teams();
@@ -172,9 +172,17 @@ function draw(){
   h+='<section class="card full"><h2>المتدربون</h2><div class="scroll"><table><thead><tr><th>الاسم</th><th>المسمى</th><th>طبيعة العمل</th><th>الخبرة</th><th>التقييم الذاتي</th><th>المعرفي</th><th>أقوى مهارة</th><th>أضعف مهارة</th></tr></thead><tbody>'+
    rows.map(r=>{const e=Object.entries(r._sk).sort((a,b)=>b[1]-a[1]);const L=k=>(SK.find(x=>x[0]===k)||[,''])[1];return '<tr><td>'+esc(r.name)+'</td><td>'+esc(r.title)+'</td><td>'+esc(r.p1)+'</td><td>'+esc(r.p2)+'</td><td class="n">'+ar(r._avg.toFixed(1))+'</td><td class="n">'+ar(r._kn)+' من ٨</td><td>'+(e.length?esc(L(e[0][0])):'')+'</td><td>'+(e.length?esc(L(e[e.length-1][0])):'')+'</td></tr>'}).join('')+'</tbody></table></div></section>';
   h+=TXT.map(([id,t])=>{const list=rows.filter(r=>String(r[id]||'').trim());return '<section class="card ans"><h2>'+t+'</h2><p class="note">'+ar(list.length)+' إجابة</p>'+(list.map(r=>'<p><b>'+esc(r.name)+':</b> '+linkify(esc(r[id]))+'</p>').join('')||'<p class="note">لا إجابات.</p>')+'</section>'}).join('');
-  h+='</div>';
-  $('main').innerHTML=h;
+  h+=importCard()+'</div>';
+  $('main').innerHTML=h;bindImport();
 }
+function importCard(){return '<section class="card full"><h2>إضافة رد وصلك عبر واتساب</h2><p class="note">إذا لم تصل إجابات متدرب تلقائياً وأرسلها لك بالواتساب، الصق رسالته كاملة هنا، فتُضاف إلى الجدول مثل أي رد آخر.</p><textarea id="imp" rows="5" style="width:100%;font:inherit;font-size:15px;color:inherit;background:var(--chip);border:2px solid transparent;border-radius:10px;padding:10px 12px"></textarea><div class="tools" style="margin-top:10px"><button class="btn" id="impgo">إضافة إلى الجدول</button><span class="note" id="impmsg" style="margin:0;align-self:center"></span></div></section>'}
+function bindImport(){const b=$('impgo');if(!b)return;b.onclick=async()=>{
+  const t=$('imp').value,m=$('impmsg'),i=t.indexOf('رمز البيانات'),a=t.indexOf('{',i<0?0:i),z=t.lastIndexOf('}');
+  let d=null;try{d=JSON.parse(t.slice(a,z+1))}catch(e){}
+  if(!d||!d.name){m.textContent='لم أجد رمز البيانات في النص. تأكد أنك نسخت الرسالة كاملة.';return}
+  b.disabled=true;m.textContent='جارٍ الإضافة…';
+  try{await fetch(ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)});m.textContent='أُضيف رد '+d.name+'. جارٍ التحديث…';setTimeout(()=>$('reload').click(),2500)}
+  catch(e){m.textContent='تعذّر الاتصال بالجدول. حاول مرة أخرى.';b.disabled=false}}}
 const linkify=s=>s.replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
 function csv(){
   if(!raw.length)return;const keys=[...new Set(raw.flatMap(r=>Object.keys(r)))];
