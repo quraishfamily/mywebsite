@@ -98,7 +98,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:start;
 <div id="toast" role="status"></div>
 <script>
 /* ضع هنا رابط استقبال الإجابات (مثلاً رابط Google Apps Script). اتركه فارغاً لعرض زر النسخ فقط. */
-const ENDPOINT="https://script.google.com/macros/s/AKfycbwfGmYvjzPeSfuEWP34xlu36Q81_cpl_8Yv-dxFzzTElzC9DtdC02BCysoODYtb0pD0/exec";
+const ENDPOINT="https://script.google.com/macros/s/AKfycbxe2eOyqq42ydE5m10GGiHX79JCemLs3c12NlCYyMUMqlE9CbopMefWQ6RjWaPoLbsGCg/exec";
 {
 const SEC=['ملفك المهني','مهاراتك','حدسك كصانع محتوى','كيف يعمل فريقك','صوتك'];
 const KH='ليست اختباراً ولا تُحسب عليك. اختر ما تراه أقرب دون بحث، أو «لا أعرف».';
@@ -204,7 +204,7 @@ document.addEventListener('keydown',e=>{
 function skills(a){const o={};Q.filter(x=>x.t==='scale').forEach(x=>Object.assign(o,a[x.id]||{}));return o}
 function asText(){return 'التقييم القبلي — دورة صناعة المحتوى المؤسسي\n'+Q.map(q=>{const v=st.a[q.id];let t;
   if(q.t==='info')t=(v?.name||'')+(v?.title?' — '+v.title:'');else if(q.t==='one')t=q.o[v];else if(q.t==='many')t=(v||[]).map(k=>q.o[k]).join('، ');
-  else if(q.t==='scale')t=q.items.map(([k,l])=>l+': '+(v?.[k]??'—')).join(' | ');else t=v||'—';return '• '+q.q+'\n  '+t}).join('\n')}
+  else if(q.t==='scale')t=q.items.map(([k,l])=>l+': '+(v?.[k]??'—')).join(' | ');else t=v||'—';return '• '+q.q+'\n  '+t}).join('\n')+'\n\nرمز البيانات (لا تعدّله):\n'+JSON.stringify(payload())}
 
 function flat(){const f={};Q.forEach(q=>{const v=st.a[q.id];
   if(q.t==='info'){f.name=v?.name||'';f.title=v?.title||''}
@@ -212,10 +212,16 @@ function flat(){const f={};Q.forEach(q=>{const v=st.a[q.id];
   else if(q.t==='many')f[q.id]=(v||[]).map(k=>q.o[k]).join('، ');
   else if(q.t==='scale')q.items.forEach(([k])=>f[k]=v?.[k]??'');
   else f[q.id]=v||''});return f}
+const WA='966565909049';
+function payload(){return {at:new Date().toISOString(),...flat()}}
 async function submit(){
   if(!ENDPOINT){sent=false;return}
-  const doc={at:new Date().toISOString(),...flat()};
-  try{await Promise.race([fetch(ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(doc)}),new Promise((_,r)=>setTimeout(()=>r(new Error('t')),12000))]);sent=true;prior=true;try{localStorage.setItem(KEY+'-sent','1')}catch(e){}}catch(e){sent=false}
+  const body=JSON.stringify(payload());
+  for(let t=0;t<2&&!sent;t++){
+    try{await Promise.race([fetch(ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body}),new Promise((_,r)=>setTimeout(()=>r(new Error('t')),25000))]);sent=true}catch(e){sent=false}
+  }
+  if(!sent){try{navigator.sendBeacon&&navigator.sendBeacon(ENDPOINT,new Blob([body],{type:'text/plain;charset=utf-8'}))}catch(e){}}
+  if(sent){prior=true;try{localStorage.setItem(KEY+'-sent','1')}catch(e){}}
 }
 async function finish(){
   const sk=skills(st.a),arr=Object.entries(sk).sort((x,y)=>y[1]-x[1]);
@@ -231,9 +237,10 @@ async function finish(){
   await submit();
   const s=$('stat');if(!s)return;
   if(sent){s.className='status ok';s.textContent='وصلت إجاباتك إلى المدرب. شكراً لك، نراك في الدورة.'}
-  else{s.className='status wait';s.innerHTML='لم نتمكن من إرسال إجاباتك تلقائياً. انسخها وأرسلها إلى المدرب عبر القناة التي وصلك منها الرابط.<pre id="txt"></pre><button class="btn" id="cp">نسخ الإجابات</button>';
-    $('txt').textContent=asText();
-    $('cp').onclick=async()=>{try{await navigator.clipboard.writeText(asText());toast('تم النسخ')}catch(e){toast('حدّد النص وانسخه يدوياً')}}}
+  else{s.className='status wait';s.innerHTML='تعذّر وصول إجاباتك تلقائياً، وغالباً السبب شبكة الإنترنت التي تستخدمها (مثل شبكة جهة العمل). إجاباتك محفوظة على جهازك. جرّب إعادة الإرسال، ويُفضّل بعد التحويل إلى بيانات الجوال، أو أرسلها للمدرب عبر واتساب بضغطة واحدة.<div class="nav" style="flex-wrap:wrap;justify-content:flex-start"><button class="btn" id="re">إعادة المحاولة</button><button class="btn ghost" id="wa">إرسال عبر واتساب</button><button class="btn ghost" id="cp">نسخ الإجابات</button></div>';
+    $('re').onclick=()=>{sent=null;render()};
+    $('wa').onclick=()=>{location.href='https://wa.me/'+WA+'?text='+encodeURIComponent(asText())};
+    $('cp').onclick=async()=>{try{await navigator.clipboard.writeText(asText());toast('تم النسخ')}catch(e){toast('تعذّر النسخ، استخدم زر واتساب')}}}
 }
 
 render();
